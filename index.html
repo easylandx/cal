@@ -151,7 +151,7 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
  <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small><button id="voice" type="button" title="Turn Zenit's spoken replies on or off" aria-pressed="true">🔊 Voice on</button></div>
  <div id="chatlog" aria-live="polite"></div>
  <div id="chatchips"><button type="button" title="Ask Zenit about today" data-ask="What do I have today?">Today</button><button type="button" title="Ask Zenit about your week" data-ask="What does my week look like?">This week</button><button type="button" title="Ask Zenit about this month" data-ask="What is coming up this month?">This month</button><button type="button" title="Ask Zenit for a year overview" data-ask="Give me an overview of my year.">This year</button><button type="button" title="Ask Zenit when you are free" data-ask="When am I free this week?">Free time</button></div>
- <form id="chatform"><input id="chatin" title="Type a question about your calendar and press Enter" maxlength="300" autocomplete="off" placeholder="Ask Zenit, or say “add lunch tomorrow 2pm”" aria-label="Message Zenit"><button id="chatsend" title="Send your message to Zenit">Send</button></form>
+ <form id="chatform"><input id="chatin" title="Type a question about your calendar and press Enter" maxlength="300" autocomplete="off" placeholder="Ask Zenit, or type “lunch with Ana tomorrow 2pm”" aria-label="Message Zenit"><button id="chatsend" title="Send your message to Zenit">Send</button></form>
 </div>
 <div id="hero"><svg viewBox="0 0 800 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle id="orb" cx="650" cy="40" r="24" fill="#ffd23f"/>
@@ -183,7 +183,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <div><h3>What you can do</h3><ul>
   <li><b>Connect Google Calendar</b>: read-only sign-in by default. Zenit only asks for permission to add events if you tap Add event and approve it.</li>
   <li><b>Ideas</b>: shows which categories (health, friends, learning, family…) your week lacks and suggests events in your free gaps. Tap Add to review one. In the chat, type “ideas”.</li>
-  <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”. In the chat just say “add dentist Friday 5pm” (or “añade comida mañana a las 14:30”) and Zenit creates it right away, no form. Undo removes what you just added.</li>
+  <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”. In the chat just write “dentist Friday 5pm” (the word “add” is optional, and Spanish works too: “comida mañana a las 14:30”) and Zenit creates it right away, no form. Undo removes what you just added.</li>
   <li><b>Today / This Week / This Month</b>: three live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
   <li><b>Calendar pills</b>: tap a colored pill to hide or show a whole calendar.</li>
   <li><b>Search and keyword highlight</b>: filter events, or highlight a word and dim the rest.</li>
@@ -868,6 +868,7 @@ function parseAdd(text,now=new Date){
     else if(m=cut(/\b(?:(?:at|@|around|about|a las|a la|sobre las|las)\s+)?(\d{1,2}):(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?(?![\d])(?:\s*(?:h|hrs?|horas?)\b)?/))t1=mk(m[1],m[2],m[3]||(/^0\d$/.test(m[1])?'am':''));
     else if(m=cut(/\b(?:(?:at|@|around|about|a las|a la|sobre las|las)\s+)?(\d{1,2})\s*(am|pm|a\.m\.|p\.m\.)(?![a-z])/))t1=mk(m[1],0,m[2]);
     else if(m=cut(/\b(?:at|@|around|about|a las|a la|sobre las|las)\s+(\d{1,2})(?:\s*(?:h|hrs?|horas?)\b)?(?![\d:])/))t1=mk(m[1],0,'');
+    else if(m=cut(/\b(?:from|desde las|desde|de las|starting at|starting)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?![\d:])/))t1=mk(m[1],m[2],m[3]);
     else if(m=cut(/\b(\d{1,2})\s?h\b/,x=>+x[1]>=0&&+x[1]<=23))t1=mk(m[1],0,'');
     else if(cut(/\b(?:noon|midday|mediodia)\b/))t1=mk(12,0,'pm');
     else if(cut(/\b(?:midnight|medianoche)\b/))t1=mk(0,0,'am');
@@ -917,9 +918,16 @@ function parseAdd(text,now=new Date){
     if(!wd.next&&off===0&&!allDay&&s<=now)s=mkStart(day(t0,7))}
   else if(date)s=mkStart(date);
   else{s=mkStart(t0);if(!allDay&&s<=now){s=mkStart(day(t0,1));assumed.push('rolled')}}
-  if(allDay)return{title,s,e:new Date(s.getFullYear(),s.getMonth(),s.getDate()+1),allDay:true,assumed};
+  const explicit=!!(date||wd||t1||allDay);
+  if(allDay)return{title,s,e:new Date(s.getFullYear(),s.getMonth(),s.getDate()+1),allDay:true,assumed,explicit};
   const mins=em!==null?em-sm:(dur||(meal?meal[1]:60));
-  return{title,s,e:new Date(+s+mins*6e4),allDay:false,assumed};
+  return{title,s,e:new Date(+s+mins*6e4),allDay:false,assumed,explicit};
+}
+/* Without the word “add”: a short sentence that is not a question and has a clear day or time is treated as an event. */
+const NOTEVENT=/^\s*(?:(?:what|when|where|who|whom|whose|why|how|which|show|give|tell|list|find|check|search|explain|help|thanks?|thank|hi|hello|hey|ideas?|suggest|inspire|surprise|i|i'm|i’m|we|you|it|there|qu[eé]|cu[aá]ndo|d[oó]nde|qui[eé]n|c[oó]mo|cu[aá]l|cu[aá]nto|tengo|tienes|hay|estoy|est[aá]s|dime|mu[eé]strame|dame|busca|ayuda|gracias|hola)\b|(?:do|does|did|am|is|are|was|were|can|could|will|would|should|have|has)\s+(?:i|we|you|he|she|they|it|my|the|there|any|anything)\b)/i;
+function implicitEvent(t){
+  if(t.length>140||/\?|¿/.test(t)||NOTEVENT.test(t))return false;
+  try{const p=parseAdd(t);return !p.missing&&p.explicit}catch{return false}
 }
 let chatPend='';
 const ESRE=/\b(anade|anadir|agrega|agregar|crea|crear|programa|programar|apunta|apuntar|reserva|reservar|recuerdame|manana|hoy|lunes|martes|miercoles|jueves|viernes|sabado|domingo|cita|reunion|comida|cena|desayuno|almuerzo|por la|de la|a las|todo el dia|proximo)\b/;
@@ -987,6 +995,7 @@ function chatSend(t){
   if(/^(suggest|ideas?|inspire me|surprise me)\b/i.test(t)){cadd('user',t);cadd('bot','Here are ideas that fit your free gaps this week.');return void $('#sugbtn').click()}
   if(ADDRE_RAW.test(t)){chatPend='';return void chatAdd(t)}
   if(chatPend)return void chatAdd(t);
+  if(implicitEvent(t))return void chatAdd(t);
   stopVoice();talk(t,true);
 }
 /* Read aloud: Zenit speaks each reply with the browser's built-in voice (no server, no cost). */
