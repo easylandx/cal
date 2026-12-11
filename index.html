@@ -133,6 +133,7 @@ html:not([lang=es]) [data-l=es],html[lang=es] [data-l=en]{display:none}
 #lang a{cursor:pointer}
 #sugrand{background:#ffd23f;color:#3b2d00;border:0;font-weight:700}#sugrand:hover{background:#ffc400}#sugrand:disabled{opacity:.6;cursor:wait}
 
+.mnow{display:block}
 /* drag & drop + delete */
 .ev.mv{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
@@ -528,6 +529,12 @@ function busy(list,a,b){ // merged timed hours, so overlaps count once
   for(const e of list)if(!e.allDay){const s=Math.max(e.s,last),f=Math.min(e.e,b);if(f>s){total+=f-s;last=f}}
   return total;
 }
+var mKey='',mPending=false;
+function anchorMonth(){
+  const c=document.querySelectorAll('section')[3],a=c&&c.querySelector('[data-mnow]');
+  if(!a||!c.offsetHeight)return; // hidden (phone tab): done when the tab opens
+  c.scrollTop=a.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-12;mPending=false;
+}
 function render(){
   const now=new Date,t0=day(now),t1=day(now,1),wEnd=day(monday(now),7),mEnd=new Date(now.getFullYear(),now.getMonth()+1,1),q=$('#q').value.trim().toLowerCase();
   shown=[];$('#date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
@@ -556,15 +563,21 @@ function render(){
   }
   col[2].innerHTML='<h2>'+tr('This Week')+'</h2>'+(week||none(tr('Nothing else this week.')));
 
-  const month=all.filter(e=>e.e>now&&e.s<mEnd);let out='',group=0;
+  // The whole month is listed, but the column opens scrolled to today; scroll up for earlier days.
+  const mStart=new Date(now.getFullYear(),now.getMonth(),1),month=all.filter(e=>e.e>mStart&&e.s<mEnd),left=month.filter(e=>e.e>now);let out='',group=0,anch=false;
   for(const e of month){
-    const d=e.s<t0?t0:e.s,w=+monday(d);
-    if(w!==group){group=w;out+=`<h3>${esc(tr('Week of {0}',fmt(monday(d),{month:'short',day:'numeric'})))}</h3>`}
-    out+=row(e,fmt(d,{weekday:'short'})+' '+d.getDate()+(e.allDay?'':'<br>'+time(e.s)));
+    const d=e.s<mStart?mStart:e.s,w=+monday(d);let mark='';
+    if(!anch&&d>=t0){anch=true;mark='<span class="mnow" data-mnow></span>'}
+    if(w!==group){group=w;out+=mark+`<h3>${esc(tr('Week of {0}',fmt(monday(d),{month:'short',day:'numeric'})))}</h3>`}else out+=mark;
+    out+=row(e,fmt(d,{weekday:'short'})+' '+d.getDate()+(e.allDay?'':'<br>'+time(e.s)),e.e<=now?'past':'');
   }
-  col[3].innerHTML='<h2>'+tr('This Month')+'</h2>'+(out||none(tr('Nothing left this month.')));
+  if(!anch)out+='<span class="mnow" data-mnow></span>'+none(tr('Nothing left this month.'));
+  const mkey=dkey(t0)+(demo?'d':'r')+LANG+(data.events.length?1:0),keepM=col[3].scrollTop;
+  col[3].innerHTML='<h2>'+tr('This Month')+'</h2>'+out;
+  if(mkey!==mKey){mKey=mkey;mPending=true}
+  if(mPending)anchorMonth();else col[3].scrollTop=keepM;
 
-  $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>${tr('scheduled today')}</span><span><b>${best?fmt(best.d,{weekday:'long'}):tr('None')}</b>${tr('busiest day left this week')}</span><span><b>${month.length}</b>${tr('events left this month')}</span>`;
+  $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>${tr('scheduled today')}</span><span><b>${best?fmt(best.d,{weekday:'long'}):tr('None')}</b>${tr('busiest day left this week')}</span><span><b>${left.length}</b>${tr('events left this month')}</span>`;
 
   const count={},skip=new Set('with from and the for day your event con de del la el los las para una por dia que'.split(' '));
   all.filter(e=>e.e>t0).forEach(e=>new Set(e.title.toLowerCase().match(/\p{L}{3,}/gu)).forEach(w=>skip.has(w)||(count[w]=(count[w]||0)+1)));
@@ -616,6 +629,7 @@ document.addEventListener('click',ev=>{
   if(d.c){const id=data.cals[d.c].id;hidden.has(id)?hidden.delete(id):hidden.add(id);store.set('hidden',JSON.stringify([...hidden]));render()}
   if(d.w){word=word===d.w?'':d.w;$('#kw').value=word;render()}
   if(d.t)document.querySelectorAll('section').forEach((s,i)=>{s.classList.toggle('show',i==d.t);$('#tabs').children[i].classList.toggle('on',i==d.t)});
+  if(d.t==3&&mPending)anchorMonth();
 });
 // Keep the "Now" marker current without losing column scroll positions; refetch after midnight.
 let today=new Date().toDateString();
