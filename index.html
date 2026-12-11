@@ -529,11 +529,11 @@ function busy(list,a,b){ // merged timed hours, so overlaps count once
   for(const e of list)if(!e.allDay){const s=Math.max(e.s,last),f=Math.min(e.e,b);if(f>s){total+=f-s;last=f}}
   return total;
 }
-var mKey='',mPending=false;
-function anchorMonth(){
-  const c=document.querySelectorAll('section')[3],a=c&&c.querySelector('[data-mnow]');
+var mKey='',pend={2:false,3:false};
+function anchorCol(i){
+  const c=document.querySelectorAll('section')[i],a=c&&c.querySelector('[data-mnow]');
   if(!a||!c.offsetHeight)return; // hidden (phone tab): done when the tab opens
-  c.scrollTop=a.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-12;mPending=false;
+  c.scrollTop=a.getBoundingClientRect().top-c.getBoundingClientRect().top+c.scrollTop-12;pend[i]=false;
 }
 function render(){
   const now=new Date,t0=day(now),t1=day(now,1),wEnd=day(monday(now),7),mEnd=new Date(now.getFullYear(),now.getMonth()+1,1),q=$('#q').value.trim().toLowerCase();
@@ -555,13 +555,17 @@ function render(){
   for(const e of tmr)th+=row(e,range(e));
   col[1].innerHTML='<h2>'+tr('Tomorrow')+'</h2>'+th+(tmr.length?'':none(tr('Nothing scheduled tomorrow.')));col[1].dataset.day=dkey(t1);
 
-  let week='',best=null;
-  for(let d=t0;d<wEnd;d=day(d,1)){
-    const list=all.filter(e=>on(e,d,day(d,1))),h=busy(list,d,day(d,1));
-    if(list.length&&(!best||h>best.h||(h===best.h&&list.length>best.n)))best={d,h,n:list.length};
-    if(d>t1&&list.length)week+=`<div class="dz" data-day="${dkey(d)}"><h3><span>${short(d)}</span><span>${nev(list.length)}</span></h3>`+list.map(e=>row(e,range(e))).join('')+'</div>';
+  // Whole week from Monday; the column opens scrolled to the days after tomorrow, earlier days sit above.
+  let week='',best=null,wAnch=false;const keepW=col[2].scrollTop;
+  for(let d=monday(now);d<wEnd;d=day(d,1)){
+    const list=all.filter(e=>on(e,d,day(d,1)));
+    if(d>=t0){const h=busy(list,d,day(d,1));if(list.length&&(!best||h>best.h||(h===best.h&&list.length>best.n)))best={d,h,n:list.length}}
+    if(+d===+t0||+d===+t1||!list.length)continue;
+    let mark='';if(!wAnch&&d>t1){wAnch=true;mark='<span class="mnow" data-mnow></span>'}
+    week+=mark+`<div class="dz" data-day="${dkey(d)}"><h3><span>${short(d)}</span><span>${nev(list.length)}</span></h3>`+list.map(e=>row(e,range(e),d<t0?'past':'')).join('')+'</div>';
   }
-  col[2].innerHTML='<h2>'+tr('This Week')+'</h2>'+(week||none(tr('Nothing else this week.')));
+  if(!wAnch)week+='<span class="mnow" data-mnow></span>'+none(tr('Nothing else this week.'));
+  col[2].innerHTML='<h2>'+tr('This Week')+'</h2>'+week;
 
   // The whole month is listed, but the column opens scrolled to today; scroll up for earlier days.
   const mStart=new Date(now.getFullYear(),now.getMonth(),1),month=all.filter(e=>e.e>mStart&&e.s<mEnd),left=month.filter(e=>e.e>now);let out='',group=0,anch=false;
@@ -574,8 +578,8 @@ function render(){
   if(!anch)out+='<span class="mnow" data-mnow></span>'+none(tr('Nothing left this month.'));
   const mkey=dkey(t0)+(demo?'d':'r')+LANG+(data.events.length?1:0),keepM=col[3].scrollTop;
   col[3].innerHTML='<h2>'+tr('This Month')+'</h2>'+out;
-  if(mkey!==mKey){mKey=mkey;mPending=true}
-  if(mPending)anchorMonth();else col[3].scrollTop=keepM;
+  if(mkey!==mKey){mKey=mkey;pend[2]=pend[3]=true}
+  for(const i of [2,3])if(pend[i])anchorCol(i);else col[i].scrollTop=i===2?keepW:keepM;
 
   $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>${tr('scheduled today')}</span><span><b>${best?fmt(best.d,{weekday:'long'}):tr('None')}</b>${tr('busiest day left this week')}</span><span><b>${left.length}</b>${tr('events left this month')}</span>`;
 
@@ -629,7 +633,7 @@ document.addEventListener('click',ev=>{
   if(d.c){const id=data.cals[d.c].id;hidden.has(id)?hidden.delete(id):hidden.add(id);store.set('hidden',JSON.stringify([...hidden]));render()}
   if(d.w){word=word===d.w?'':d.w;$('#kw').value=word;render()}
   if(d.t)document.querySelectorAll('section').forEach((s,i)=>{s.classList.toggle('show',i==d.t);$('#tabs').children[i].classList.toggle('on',i==d.t)});
-  if(d.t==3&&mPending)anchorMonth();
+  if(pend[d.t])anchorCol(+d.t);
 });
 // Keep the "Now" marker current without losing column scroll positions; refetch after midnight.
 let today=new Date().toDateString();
