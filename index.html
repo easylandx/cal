@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daybloom</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#141414;--mute:#6b6b6b;--line:#e2e2de;--now:#d9480f;color-scheme:light}
+:root.dark{--bg:#000;--card:#121212;--ink:#f2f2f2;--mute:#9a9a9a;--line:#2a2a2a;--now:#ff7a3d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);height:100dvh;display:flex;flex-direction:column;gap:14px;padding:max(24px,env(safe-area-inset-top)) clamp(18px,3vw,40px) max(24px,env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px}
+button{cursor:pointer}button.on,#connect{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:26px;letter-spacing:-.03em}#date{color:var(--mute);margin-right:auto;padding-left:6px}
+.pill.off{opacity:.4;text-decoration:line-through}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px}
+#msg:empty{display:none}#msg{color:var(--now)}
+#stats{display:flex;flex-wrap:wrap;gap:6px 32px;border-block:1px solid var(--line);padding:10px 2px;color:var(--mute)}
+#stats b{color:var(--ink);font-size:18px;margin-right:6px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;overflow:auto}
+h2{font-size:19px;margin-bottom:8px}h3{font-size:12px;color:var(--mute);margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px}
+.ev{display:grid;grid-template-columns:62px 1fr;gap:10px;width:100%;text-align:left;border:0;border-radius:8px;background:none;padding:9px 8px;position:relative}
+.ev:hover{background:var(--bg)}
+.ev time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px}
+.ev span.b{border-left:3px solid var(--c);padding-left:10px;min-width:0;overflow-wrap:anywhere}
+.ev small{display:block;color:var(--mute)}
+.ev.past{opacity:.45}.ev.focus{background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+.ev.dim{opacity:.18}.ev.hit{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.now{display:flex;align-items:center;gap:8px;color:var(--now);font-size:12px;font-weight:600}.now:after{content:"";flex:1;height:2px;background:var(--now)}
+.empty{color:var(--mute);padding:12px 8px}
+#tabs{display:none}
+dialog{margin:auto 0 auto auto;height:100dvh;max-height:100dvh;width:min(420px,100%);border:0;border-left:1px solid var(--line);background:var(--card);color:var(--ink);padding:32px 28px;overflow:auto;overflow-wrap:anywhere}
+dialog::backdrop{background:#0006}dialog>*+*{margin-top:16px}
+dialog input{width:100%}dialog p{white-space:pre-wrap}a{color:inherit}
+@media(max-width:820px){body{height:auto;min-height:100dvh}main{display:block}section{display:none}section.show{display:block}#tabs{display:flex}#tabs button{flex:1}}
+
+:root{--bg:#fff4fa;--line:#ecd9ee}:root.dark{--bg:#140f24;--card:#201936;--line:#3a2f5c}
+body{height:auto;min-height:100dvh}main{flex:none;height:max(500px,72dvh)}
+h1{color:#8b3ffc}button.on,#connect,#yearbtn{background:linear-gradient(100deg,#8b3ffc,#e8357a);color:#fff;border:0}
+#hero{position:relative;flex:none;height:110px;border-radius:18px;overflow:hidden;background:linear-gradient(100deg,#7b5cff,#ff6f91,#ffb347)}
+#hero.night{background:linear-gradient(100deg,#171449,#4b2a86)}#hero svg{width:100%;height:100%}
+#hello{position:absolute;left:22px;top:16px;color:#fff;font-size:22px;text-shadow:0 1px 6px #0008}
+#stats{border:0;padding:0;gap:10px}#stats span{flex:1;min-width:190px;padding:10px 16px;border-radius:14px;background:#ffe27a;color:#3b2d00}
+#stats span:nth-child(2){background:#9ff0d6}#stats span:nth-child(3){background:#ffc2da}#stats b{color:inherit}
+section{--a:#e8357a;background:color-mix(in srgb,var(--a) 9%,var(--card));border-top:6px solid var(--a)}
+section:nth-child(2){--a:#8b3ffc}section:nth-child(3){--a:#0fa3a3}h2{color:var(--a,#8b3ffc)}
+.ev{background:color-mix(in srgb,var(--c) 13%,var(--card));margin-bottom:6px}.ev.hit{background:color-mix(in srgb,var(--c) 40%,var(--card))}
+.empty{text-align:center}.empty:before{content:"🌴";display:block;font-size:48px}
+@media(max-width:820px){main{height:auto}}
+#year{margin:auto;width:min(1100px,100%);border:0;padding:24px}
+#months{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.month{--h:330;padding:12px;border-radius:14px;background:hsl(var(--h) 85% 60% / .14)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;text-align:center;font-size:11px}
+.days button{padding:4px 0;border:0;border-radius:6px;background:none;font-size:11px}
+.days button.has{color:#fff;text-shadow:0 1px 2px #000b;font-weight:700}.days button.today{outline:2px solid var(--ink)}.days button.dim{opacity:.2}
+</style>
+</head>
+<body>
+<header>
+ <h1>✿ Daybloom</h1><span id="date"></span>
+ <input id="q" type="search" placeholder="Search events" aria-label="Search events">
+ <button id="refresh">Refresh</button><button id="demo">Demo Mode</button>
+ <button id="theme">Dark</button><button id="yearbtn">Year view</button><button id="gear">Settings</button>
+ <button id="connect">Connect Google Calendar</button>
+</header>
+<div id="hero"><svg viewBox="0 0 800 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle id="orb" cx="650" cy="40" r="24" fill="#ffd23f"/>
+<path d="M0 75Q150 25 330 75T800 60V100H0Z" fill="#34c3a6"/><path d="M0 92Q220 55 430 88T800 82V100H0Z" fill="#168f86"/>
+<g fill="#ff5d8f"><circle cx="480" cy="72" r="7"/><circle cx="520" cy="82" r="5"/><circle cx="740" cy="68" r="8"/></g>
+<path d="M480 79v16M520 87v9M740 76v18" stroke="#0d5c57" stroke-width="2"/></svg><strong id="hello"></strong></div>
+<div class="row" id="pills"></div>
+<div class="row"><input id="kw" placeholder="Highlight a keyword" aria-label="Highlight a keyword"><span class="row" id="words"></span></div>
+<div id="msg" role="status"></div>
+<div id="stats"></div>
+<nav class="row" id="tabs"><button data-t="0" class="on">Today</button><button data-t="1">This Week</button><button data-t="2">This Month</button></nav>
+<main><section class="show"></section><section></section><section></section></main>
+<dialog id="year" aria-label="Year view"></dialog>
+<dialog id="detail"></dialog>
+<dialog id="settings">
+ <h2>Settings</h2>
+ <label>Google OAuth Client ID<input id="cid" spellcheck="false"></label>
+ <p>Saved only in this browser. Leave empty to use the default.</p>
+ <div class="row"><button id="save">Save Client ID</button><button onclick="settings.close()">Close</button></div>
+</dialog>
+<script>
+/* TOKEN FLOW (all client-side, no server, no client secret)
+ 1. "Connect" asks Google Identity Services (GIS) for an access token in a Google popup.
+ 2. GIS returns a short-lived token (about 1 hour) with read-only calendar scope.
+ 3. The token lives only in the `token` variable. It is never stored, so a reload signs you out here.
+ 4. Each API call sends it as "Authorization: Bearer <token>" directly to googleapis.com.
+ 5. "Disconnect" revokes the token. localStorage holds only Client ID, theme and hidden calendars. */
+const CLIENT_ID='521339335244-qdf2p36gf3nvsl4eke6bvusgcpinsg09.apps.googleusercontent.com';
+const SCOPE='https://www.googleapis.com/auth/calendar.readonly';
+const API='https://www.googleapis.com/calendar/v3/';
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let token=null,demo=false,real={cals:[],events:[]},data=real,word='',shown=[],loadId=0;
+let hidden=new Set;try{hidden=new Set(JSON.parse(store.get('hidden')||'[]'))}catch{}
+
+const day=(d,n=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const monday=d=>day(d,-((d.getDay()+6)%7));
+const fmt=(d,o)=>d.toLocaleDateString('en-US',o);
+const short=d=>fmt(d,{weekday:'short',month:'short',day:'numeric'});
+const time=d=>d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{const m=Math.round(ms/6e4),h=Math.floor(m/60);return h?h+'h'+(m%60?' '+m%60+'m':''):m+'m'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=u=>/^https:\/\//i.test(u||'')?u:'';
+const on=(e,a,b)=>e.s<b&&(e.e>a||e.s>=a);
+const plain=h=>new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>|<\/(p|li|div)>/gi,'$&\n'),'text/html').body.textContent.trim();
+const say=t=>$('#msg').textContent=t||'';
+
+async function api(path,params){
+  let items=[],page='';
+  do{
+    const r=await fetch(API+path+'?'+new URLSearchParams({...params,...(page&&{pageToken:page})}),{headers:{Authorization:'Bearer '+token}});
+    const j=await r.json();
+    if(!r.ok){if(r.status===401){token=null;status()}throw Error(r.status===401?'Session expired. Connect again.':j.error?.message||'Google Calendar request failed.')}
+    items.push(...(j.items||[]));page=j.nextPageToken;
+  }while(page);
+  return items;
+}
+function parse(v,cal){
+  const allDay=!!v.start.date,at=x=>new Date(x.date?x.date+'T00:00':x.dateTime);
+  const video=v.hangoutLink||v.conferenceData?.entryPoints?.find(p=>p.entryPointType==='video')?.uri||(v.location||'').match(/https:\/\/\S*(zoom|teams|meet|webex)\S*/i)?.[0];
+  return{cal,allDay,s:at(v.start),e:at(v.end),title:v.summary||'(No title)',loc:v.location||'',desc:plain(v.description),att:(v.attendees||[]).map(a=>a.displayName||a.email),video:url(video),link:url(v.htmlLink)};
+}
+async function load(){
+  if(!token)return;
+  const id=++loadId,now=new Date;say('Loading your calendars…');
+  // Through month end; extended to Sunday when the week crosses into next month.
+  const end=new Date(Math.max(new Date(now.getFullYear(),now.getMonth()+1,1),day(monday(now),7)));
+  try{
+    const cals=(await api('users/me/calendarList')).filter(c=>c.selected||c.primary)
+      .map(c=>({id:c.id,name:c.summaryOverride||c.summary,color:c.backgroundColor||'#777'}));
+    const res=await Promise.allSettled(cals.map(c=>api('calendars/'+encodeURIComponent(c.id)+'/events',
+      {timeMin:day(now).toISOString(),timeMax:end.toISOString(),singleEvents:true,orderBy:'startTime',maxResults:2500})));
+    if(id!==loadId||!token)return;
+    const events=res.flatMap((r,i)=>r.status==='fulfilled'?r.value.filter(v=>v.status!=='cancelled'&&!v.attendees?.some(a=>a.self&&a.responseStatus==='declined')).map(v=>parse(v,cals[i])):[]);
+    real={cals,events};yc={};if(!demo)data=real;
+    const bad=cals.filter((c,i)=>res[i].status==='rejected').map(c=>c.name);
+    say(bad.length?'Could not load: '+bad.join(', ')+'. Press Refresh to retry.':'');render();
+  }catch(e){say(e.message)}
+}
+function sample(){
+  const C=[['Personal','#2f7d5b'],['Work','#2563c9'],['Holidays','#c2410c']].map(([name,color])=>({id:'demo-'+name,name,color}));
+  const t=day(new Date),h=new Date().getHours();
+  const ev=(c,d,from,mins,title,loc='',video='')=>{const s=day(t,d);s.setMinutes(from*60);return{cal:C[c],s,e:new Date(+s+mins*6e4),allDay:mins>=1440,title,loc,video,desc:'Sample event for previewing the layout.',att:c===1?['Ana López','Marc Weber']:[],link:''}};
+  return{cals:C,events:[
+    ev(0,0,7.5,45,'Morning run','Retiro Park'),ev(1,0,9.5,30,'Team standup','','https://meet.google.com/'),
+    ev(1,0,h,60,'Design review','Room 2'),ev(0,0,Math.min(h+2,22),60,'Lunch with Sara','Café Central'),
+    ev(1,0,Math.min(h+4,23),45,'Client call','','https://zoom.us/'),
+    ev(0,1,11,90,'Family brunch','Home'),ev(0,2,18,60,'Yoga class','Studio'),
+    ev(1,3,10,120,'Planning workshop','HQ'),ev(1,3,15,30,'Budget call'),ev(0,5,17,45,'Dentist appointment'),
+    ev(1,6,12,60,'Project review','','https://meet.google.com/'),ev(1,10,9,180,'Quarterly planning','HQ'),
+    ev(2,13,0,1440,'Christmas Eve'),ev(2,14,0,1440,'Christmas Day'),ev(0,17,20,120,'Dinner with friends'),ev(2,20,0,1440,'New Year’s Eve')]};
+}
+function row(e,when,cls=''){
+  const i=shown.push(e)-1,hay=(e.title+' '+e.loc+' '+e.desc).toLowerCase();
+  if(word)cls+=hay.includes(word)?' hit':' dim';
+  const meta=[e.allDay?'All day':dur(e.e-e.s),e.video?'📹 Video':'',e.loc&&!e.loc.startsWith('http')?'📍 '+esc(e.loc):''].filter(Boolean).join(' · ');
+  return`<button class="ev ${cls}" data-i="${i}" style="--c:${esc(e.cal.color)}"><time>${when}</time><span class="b">${esc(e.title)}<small>${meta}</small></span></button>`;
+}
+const range=e=>e.allDay?'All day':time(e.s)+'<br>'+time(e.e);
+const none=t=>`<p class="empty">${data.cals.length?t:'Connect Google Calendar or try Demo Mode.'}</p>`;
+function busy(list,a,b){ // merged timed hours, so overlaps count once
+  let total=0,last=a;
+  for(const e of list)if(!e.allDay){const s=Math.max(e.s,last),f=Math.min(e.e,b);if(f>s){total+=f-s;last=f}}
+  return total;
+}
+function render(){
+  const now=new Date,t0=day(now),t1=day(now,1),wEnd=day(monday(now),7),mEnd=new Date(now.getFullYear(),now.getMonth()+1,1),q=$('#q').value.trim().toLowerCase();
+  shown=[];$('#date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  $('#pills').innerHTML=data.cals.map((c,i)=>`<button class="pill ${hidden.has(c.id)?'off':''}" data-c="${i}" aria-pressed="${!hidden.has(c.id)}" style="--c:${esc(c.color)}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
+  const all=data.events.filter(e=>!hidden.has(e.cal.id)&&(!q||[e.title,e.loc,e.desc,...e.att].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.s-b.s);
+
+  const today=all.filter(e=>on(e,t0,t1)),focus=today.find(e=>!e.allDay&&e.e>now);
+  let html='',marked=false;const mark=`<div class="now">Now ${time(now)}</div>`;
+  for(const e of today){
+    if(!marked&&!e.allDay&&e.s>now){html+=mark;marked=true}
+    html+=row(e,range(e),(!e.allDay&&e.e<=now?'past':'')+(e===focus?' focus':''));
+  }
+  if(!marked)html+=mark;
+  const col=document.querySelectorAll('section');
+  col[0].innerHTML='<h2>Today</h2>'+html+(today.length?'':none('Nothing scheduled today.'));
+
+  let week='',best=null;
+  for(let d=t0;d<wEnd;d=day(d,1)){
+    const list=all.filter(e=>on(e,d,day(d,1))),h=busy(list,d,day(d,1));
+    if(list.length&&(!best||h>best.h||(h===best.h&&list.length>best.n)))best={d,h,n:list.length};
+    if(d>t0&&list.length)week+=`<h3><span>${+d===+t1?'Tomorrow · ':''}${short(d)}</span><span>${list.length} event${list.length>1?'s':''}</span></h3>`+list.map(e=>row(e,range(e))).join('');
+  }
+  col[1].innerHTML='<h2>This Week</h2>'+(week||none('Nothing else this week.'));
+
+  const month=all.filter(e=>e.e>now&&e.s<mEnd);let out='',group=0;
+  for(const e of month){
+    const d=e.s<t0?t0:e.s,w=+monday(d);
+    if(w!==group){group=w;out+=`<h3>Week of ${fmt(monday(d),{month:'short',day:'numeric'})}</h3>`}
+    out+=row(e,fmt(d,{weekday:'short'})+' '+d.getDate()+(e.allDay?'':'<br>'+time(e.s)));
+  }
+  col[2].innerHTML='<h2>This Month</h2>'+(out||none('Nothing left this month.'));
+
+  $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>scheduled today</span><span><b>${best?fmt(best.d,{weekday:'long'}):'None'}</b>busiest day left this week</span><span><b>${month.length}</b>events left this month</span>`;
+
+  const count={},skip=new Set('with from and the for day your event'.split(' '));
+  all.forEach(e=>new Set(e.title.toLowerCase().match(/\p{L}{3,}/gu)).forEach(w=>skip.has(w)||(count[w]=(count[w]||0)+1)));
+  $('#words').innerHTML=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,6).map(w=>`<button data-w="${esc(w)}" class="${w===word?'on':''}">${esc(w)}</button>`).join('');
+  const h=now.getHours(),night=h<7||h>=20;
+  $('#hello').textContent=h<12?'Good morning ☀️':h<20?'Good afternoon 🌼':'Good evening 🌙';
+  $('#hero').classList.toggle('night',night);$('#orb').setAttribute('fill',night?'#f4f1ff':'#ffd23f');
+  if($('#year').open)drawYear();
+}
+function inspect(e){
+  $('#detail').innerHTML=`<button onclick="detail.close()">Close</button><h2>${esc(e.title)}</h2>
+  <div><span class="dot" style="--c:${esc(e.cal.color)}"></span>${esc(e.cal.name)}</div>
+  <div>${short(e.s)}${e.allDay?(day(e.e,-1)>e.s?' to '+short(day(e.e,-1)):', all day'):', '+time(e.s)+' to '+(+day(e.s)!==+day(e.e)?short(e.e)+' ':'')+time(e.e)+' ('+dur(e.e-e.s)+')'}</div>
+  ${e.loc?`<div>📍 ${esc(e.loc)}</div>`:''}${e.video?`<div><a href="${esc(e.video)}" target="_blank" rel="noopener">Join video call</a></div>`:''}
+  ${e.att.length?`<div><b>Attendees</b><br>${e.att.map(esc).join('<br>')}</div>`:''}<p>${esc(e.desc||'No description.')}</p>
+  ${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">Open in Google Calendar</a>`:'<small>Sample events have no Google Calendar link.</small>'}`;
+  $('#detail').showModal();
+}
+const status=()=>$('#connect').textContent=token?'Disconnect':'Connect Google Calendar';
+function setDemo(v){demo=v;yc={};data=v?sample():real;word='';$('#kw').value='';$('#demo').classList.toggle('on',v);say(v?'Showing sample events.':'');render()}
+function connect(){
+  if(token){google.accounts.oauth2.revoke(token);token=null;loadId++;real={cals:[],events:[]};setDemo(false);return status()}
+  if(!window.google?.accounts)return say('Google sign-in has not loaded. Check your connection or content blocker, then try again.');
+  google.accounts.oauth2.initTokenClient({client_id:store.get('cid')||CLIENT_ID,scope:SCOPE,
+    callback:r=>{
+      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return say('Calendar access was not granted. Connect again and allow it.');
+      token=r.access_token;status();setDemo(false);load();
+    },
+    error_callback:e=>say(e.type==='popup_failed_to_open'?'Allow pop-ups for this site, then connect again.':'Sign-in was not completed.')
+  }).requestAccessToken();
+}
+$('#connect').onclick=connect;
+$('#refresh').onclick=()=>demo?setDemo(true):token?load():say('Connect first to refresh.');
+$('#demo').onclick=()=>setDemo(!demo);
+const theme=d=>{document.documentElement.classList.toggle('dark',d);$('#theme').textContent=d?'Light':'Dark'};
+theme(store.get('dark')?store.get('dark')==='1':matchMedia('(prefers-color-scheme:dark)').matches);
+$('#theme').onclick=()=>{const d=!document.documentElement.classList.contains('dark');store.set('dark',d?'1':'0');theme(d)};
+$('#gear').onclick=()=>{$('#cid').value=store.get('cid')||'';$('#settings').showModal()};
+$('#save').onclick=()=>{store.set('cid',$('#cid').value.trim());$('#settings').close();say('Client ID saved.')};
+$('#q').oninput=render;
+$('#kw').oninput=e=>{word=e.target.value.trim().toLowerCase();render()};
+document.addEventListener('click',ev=>{
+  if(ev.target.tagName==='DIALOG'&&ev.offsetX<0)return ev.target.close();
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.i)inspect(shown[d.i]);
+  if(d.c){const id=data.cals[d.c].id;hidden.has(id)?hidden.delete(id):hidden.add(id);store.set('hidden',JSON.stringify([...hidden]));render()}
+  if(d.w){word=word===d.w?'':d.w;$('#kw').value=word;render()}
+  if(d.t)document.querySelectorAll('section').forEach((s,i)=>{s.classList.toggle('show',i==d.t);$('#tabs').children[i].classList.toggle('on',i==d.t)});
+});
+// Keep the "Now" marker current without losing column scroll positions; refetch after midnight.
+let today=new Date().toDateString();
+setInterval(()=>{
+  if(today!==new Date().toDateString()){today=new Date().toDateString();demo?setDemo(true):load()}
+  const y=[...document.querySelectorAll('section')].map(s=>s.scrollTop);render();
+  document.querySelectorAll('section').forEach((s,i)=>s.scrollTop=y[i]);
+},60000);
+/* Year view: each year is fetched only when opened, then cached in memory. */
+var yc={},yr=new Date().getFullYear(),pick=null,yerr='';
+function yearEvents(){
+  if(demo){ // sample events plus a few repeating ones
+    const base=data.events,[a,b,c]=data.cals,extra=[];
+    for(let m=0;m<12;m++)[[a,5,'Book club'],[b,12,'Monthly review'],[b,13,'Planning day'],[c,21,'Day off']].forEach(([cal,d,title])=>{
+      const s=new Date(yr,m,d,10);extra.push({cal,title,s,e:new Date(+s+36e5),allDay:false,loc:'',desc:'Sample event.',att:[],video:'',link:''})});
+    return base.concat(extra);
+  }
+  if(yc[yr]||!token)return yc[yr]||[];
+  const cache=yc,y=yr,cals=real.cals;cache[y]=[];yerr='Loading '+y+'…';
+  Promise.allSettled(cals.map(c=>api('calendars/'+encodeURIComponent(c.id)+'/events',{timeMin:new Date(y,0,1).toISOString(),timeMax:new Date(y+1,0,1).toISOString(),singleEvents:true,orderBy:'startTime',maxResults:2500}))).then(res=>{
+    if(cache!==yc)return;
+    cache[y]=res.flatMap((r,i)=>r.status==='fulfilled'?r.value.filter(v=>v.status!=='cancelled'&&!v.attendees?.some(a=>a.self&&a.responseStatus==='declined')).map(v=>parse(v,cals[i])):[]);
+    yerr=res.some(r=>r.status==='rejected')?'Some calendars could not load. Press Refresh.':'';
+    if($('#year').open)render();
+  });
+  return[];
+}
+function drawYear(){
+  const q=$('#q').value.trim().toLowerCase(),map={},a=new Date(yr,0,1),b=new Date(yr+1,0,1);
+  for(const e of yearEvents().filter(e=>!hidden.has(e.cal.id)&&(!q||[e.title,e.loc,e.desc,...e.att].join(' ').toLowerCase().includes(q))).sort((x,y)=>x.s-y.s))
+    for(let d=day(e.s<a?a:e.s);d<b&&on(e,d,day(d,1));d=day(d,1))(map[+d]||=[]).push(e);
+  const icons=['❄️','💝','🌱','🌷','🌸','☀️','🏖️','🍉','🍎','🎃','🍂','🎄'];
+  const months=icons.map((icon,m)=>{
+    const first=new Date(yr,m,1);let cells='<span></span>'.repeat((first.getDay()+6)%7);
+    for(let d=first;d.getMonth()===m;d=day(d,1)){
+      const l=map[+d]||[],col=[...new Set(l.map(e=>esc(e.cal.color)))].slice(0,3);
+      const bg=col.length>1?`linear-gradient(135deg,${col.join()})`:col[0];
+      const dim=word&&!l.some(e=>(e.title+' '+e.loc+' '+e.desc).toLowerCase().includes(word));
+      cells+=`<button data-day="${+d}" class="${l.length?'has':''} ${dim?'dim':''} ${+d===+day(new Date)?'today':''}" style="${bg?'background:'+bg:''}" aria-label="${short(d)}, ${l.length} events">${d.getDate()}</button>`;
+    }
+    return`<div class="month" style="--h:${(m*30+210)%360}"><b>${icon} ${fmt(first,{month:'long'})}</b><div class="days">${[...'MTWTFSS'].map(x=>`<small>${x}</small>`).join('')}${cells}</div></div>`;
+  }).join('');
+  const list=pick?(map[pick]||[]):[];
+  const top=$('#year').scrollTop;
+  $('#year').innerHTML=`<div class="row"><button data-y="-1" aria-label="Previous year">‹</button><h2>${yr}</h2><button data-y="1" aria-label="Next year">›</button><button onclick="this.closest('dialog').close()">Close</button><span>${demo?'':esc(token?yerr:'Connect or try Demo Mode.')}</span></div>
+  <div>${pick?`<b>${short(new Date(pick))}</b>${list.map(e=>row(e,range(e))).join('')||'<p>Nothing scheduled.</p>'}`:'Pick a day to see its events.'}</div><div id="months">${months}</div>`;
+  $('#year').scrollTop=top;
+}
+$('#yearbtn').onclick=()=>{$('#year').showModal();render()};
+$('#year').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.y){yr+=+b.dataset.y;pick=null;yerr='';render()}
+  if(b.dataset.day){pick=+b.dataset.day;render();$('#year').scrollTop=0}
+});
+render();
+</script>
+</body>
+</html>
