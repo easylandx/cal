@@ -134,6 +134,7 @@ html:not([lang=es]) [data-l=es],html[lang=es] [data-l=en]{display:none}
 #sugrand{background:#ffd23f;color:#3b2d00;border:0;font-weight:700}#sugrand:hover{background:#ffc400}#sugrand:disabled{opacity:.6;cursor:wait}
 
 .mnow{display:block}
+.feat{margin-top:14px;border:1.5px solid #8b3ffc;background:color-mix(in srgb,#8b3ffc 8%,var(--card));border-radius:14px;padding:14px 16px}.feat h3{font-size:15px;color:var(--ink);margin:0 0 6px}.feat ul{margin-top:8px}
 /* ideas panel: one colour per category */
 .cat,.sgc{--cc:#8b3ffc}
 .cat{border:1.5px solid var(--cc);background:color-mix(in srgb,var(--cc) 12%,var(--card));color:var(--ink)}
@@ -217,9 +218,15 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <button title="Close this window" onclick="this.closest('dialog').close()">Close</button>
  <div data-l="en"><h2>✨ Welcome to Zenit</h2>
  <p>Zenit turns your Google Calendar into one colorful, friendly screen. Today, this week, this month and the whole year, all at a glance, plus a chat assistant that answers in plain words.</p>
+<div class="feat"><h3>✨ Ideas for your week</h3>
+<p>The most fun part of Zenit. It looks at your next 7 days, notices which parts of life are getting no attention (health, friends, learning, family, hobbies, focus, self-care, errands) and proposes things to do right inside your free gaps. Every category has its own color.</p>
+<ul>
+ <li>Tap <b>✨ Ideas</b>, choose your categories and tap <b>Add</b> on any idea to review it before it is created.</li>
+ <li><b>Pick what is missing</b> selects the three categories your week has least of. <b>Shuffle ideas</b> brings new ones. <b>Fill my week</b> adds a balanced mix in one go, and <b>Undo all</b> takes it back.</li>
+ <li>After you create an idea you land back on the panel with a confirmation and an Undo, so you can keep going.</li>
+ <li>In the chat, just type “ideas”.</li></ul></div>
  <div><h3>What you can do</h3><ul>
   <li><b>Connect Google Calendar</b>: read-only sign-in by default. Zenit only asks for permission to add events if you tap Add event and approve it.</li>
-  <li><b>Ideas</b>: shows which categories (health, friends, learning, family…) your week lacks and suggests events in your free gaps. Tap Add to review one. In the chat, type “ideas”.</li>
   <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”. In the chat just write “dentist Friday 5pm” (the word “add” is optional, and Spanish works too: “comida mañana a las 14:30”) and Zenit creates it right away, no form. Undo removes what you just added.</li>
   <li><b>Today / Tomorrow / This Week / This Month</b>: four live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
   <li><b>Calendar pills</b>: tap a colored pill to hide or show a whole calendar.</li>
@@ -238,9 +245,15 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <small>Tip: hover over any button to see what it does.</small></div>
  <div data-l="es"><h2>✨ Te damos la bienvenida a Zenit</h2>
  <p>Zenit convierte tu Google Calendar en una pantalla colorida y amable. Hoy, esta semana, este mes y todo el año de un vistazo, además de un asistente de chat que responde con palabras sencillas.</p>
+<div class="feat"><h3>✨ Ideas para tu semana</h3>
+<p>La parte más divertida de Zenit. Mira tus próximos 7 días, detecta qué áreas de tu vida se están quedando sin atención (salud, amigos, aprendizaje, familia, aficiones, concentración, autocuidado, recados) y propone planes justo en tus huecos libres. Cada categoría tiene su propio color.</p>
+<ul>
+ <li>Pulsa <b>✨ Ideas</b>, elige tus categorías y pulsa <b>Añadir</b> en cualquier idea para revisarla antes de crearla.</li>
+ <li><b>Elegir lo que falta</b> selecciona las tres categorías que menos tiene tu semana. <b>Mezclar ideas</b> trae otras nuevas. <b>Llenar mi semana</b> añade una mezcla equilibrada de golpe, y <b>Deshacer todo</b> la quita.</li>
+ <li>Al crear una idea vuelves al panel con una confirmación y un Deshacer, para seguir añadiendo.</li>
+ <li>En el chat, escribe “ideas”.</li></ul></div>
  <div><h3>Qué puedes hacer</h3><ul>
   <li><b>Conectar Google Calendar</b>: inicio de sesión de solo lectura por defecto. Zenit solo pide permiso para añadir eventos si pulsas Añadir evento y lo aceptas.</li>
-  <li><b>Ideas</b>: muestra qué categorías (salud, amigos, aprendizaje, familia…) le faltan a tu semana y sugiere eventos en tus huecos libres. Pulsa Añadir para revisar uno. En el chat, escribe “ideas”.</li>
   <li><b>Añadir evento</b>: crea un evento en tu Google Calendar real (o, en modo demo, solo aquí). Escribe una frase como “Comida con Ana el martes a las 14:00”. En el chat escribe “dentista viernes 17:00” (la palabra “añade” es opcional, también funciona en inglés) y Zenit lo crea al instante, sin formulario. Deshacer elimina lo que acabas de añadir.</li>
   <li><b>Hoy / Mañana / Esta semana / Este mes</b>: cuatro columnas en vivo con una línea de “Ahora”, cuenta atrás hasta tu próximo evento y acceso con un toque a la videollamada.</li>
   <li><b>Etiquetas de calendario</b>: pulsa una etiqueta de color para ocultar o mostrar un calendario entero.</li>
