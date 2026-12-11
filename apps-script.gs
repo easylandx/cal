@@ -3,6 +3,7 @@
    Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone.
    Copy the /exec URL into ACCESS_URL in index.html. */
 const TAB = 'Requests';
+const SHEET_ID = '1zQrXCbiS5zFGJPaCmHL-9CfcMAN9n0ufbK2aV_3gamw';
 
 function doPost(e) {
   try {
@@ -12,7 +13,7 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const ss = SpreadsheetApp.openById(SHEET_ID);
       const sh = ss.getSheetByName(TAB) || ss.insertSheet(TAB);
       if (!sh.getLastRow()) sh.appendRow(['Timestamp', 'Gmail Address', 'Status', 'Notes']);
       const n = sh.getLastRow() - 1;

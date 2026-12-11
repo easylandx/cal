@@ -381,7 +381,7 @@ $('#slots').onchange=e=>skipDays[e.target.checked?'delete':'add'](+e.target.valu
 $('#wa').onclick=()=>{const m=message();m?window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener'):$('#copied').textContent='Nothing selected.'};
 $('#copy').onclick=async()=>{const m=message();try{if(!m)throw 0;await navigator.clipboard.writeText(m);$('#copied').textContent='Copied.'}catch{$('#copied').textContent=m?'Could not copy.':'Nothing selected.'}};
 /* Early-access requests: posts the email to your Google Apps Script web app (see apps-script.gs). */
-const ACCESS_URL='https://script.google.com/macros/s/AKfycbzhyYbR7zTOrAvnd5t5gJiollcRzI0tyE-x8G4gIN8SAKRW_G25s1V6dI0TFmXQ9FI3/exec'; // paste the Apps Script /exec URL here
+const ACCESS_URL='https://script.google.com/macros/s/AKfycby1Bhh5PHwA8h64hrpAcpMRnMxMMxKz5pvHHNFSh94oi-mwQmwDIObfgFX8TKlLvZX_Nw/exec'; // paste the Apps Script /exec URL here
 $('#askbtn').onclick=()=>{$('#askmsg').textContent='';$('#ask').showModal()};
 $('#askgo').onclick=async()=>{
   const em=$('#askmail').value.trim(),m=$('#askmsg');
