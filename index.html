@@ -102,6 +102,15 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
 #sharewa{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px}#sharewa svg{width:18px;height:18px;display:block}
 #askbtn{background:#ffd23f;color:#3b2d00;border:0;font-weight:600}#askbtn:hover{background:#ffc400}
 #wa,#sharewa{background:#25d366;color:#fff;border:0}#wa:hover,#sharewa:hover{background:#1ebe5a}#sharewa path{fill:#fff}
+/* Add event (optional write access) */
+dialog [hidden]{display:none!important}
+dialog select,dialog textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 14px}
+dialog textarea{resize:vertical;min-height:64px}
+dialog input[type=checkbox]{width:auto}
+dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:8px}
+#addbtn{background:#2f9e6f;color:#fff;border:0;font-weight:600}#addbtn:hover{background:#25805a}
+#undo{align-self:flex-start}
+#aerr{color:var(--now)}
 </style>
 </head>
 <body>
@@ -117,7 +126,8 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
  <button id="refresh" title="Reload your latest events from Google Calendar">Refresh</button><button id="demo" title="Try Zenit with sample events, no sign-in needed">Demo Mode</button>
  <button id="theme" title="Switch between light and dark mode">Dark</button><button id="freebtn" title="Find free gaps in the next 7 days and share them">Free time</button><button id="install" title="Add Zenit to your home screen like a real app">Install</button><button id="yearbtn" title="See all 12 months at once, colored by calendar">Year view</button><button id="gear" title="Settings: Google Client ID and saved data">Settings</button>
  <button id="askbtn" title="Ask for early access with your Google email">Request access</button>
- <button id="connect" title="Sign in with Google (read-only access). Click again to disconnect">Connect Google Calendar</button>
+ <button id="addbtn" title="Add an event to your calendar. Zenit asks for permission the first time">+ Add event</button>
+ <button id="connect" title="Sign in with Google (read-only by default). Click again to disconnect">Connect Google Calendar</button>
 </header>
 <div id="chat" role="region" aria-label="Chat with Zenit">
  <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small><button id="voice" type="button" title="Turn Zenit's spoken replies on or off" aria-pressed="true">🔊 Voice on</button></div>
@@ -133,6 +143,7 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
 <div class="row" id="pills"></div>
 <div class="row"><input id="kw" title="Type a word to highlight matching events and dim the rest" placeholder="Highlight a keyword" aria-label="Highlight a keyword"><span class="row" id="words"></span></div>
 <div id="msg" role="status"></div>
+<button id="undo" type="button" hidden title="Remove the event you just added">Undo last added event</button>
 <div id="stats"></div>
 <nav class="row" id="tabs"><button data-t="0" class="on" title="Show today">Today</button><button data-t="1" title="Show this week">This Week</button><button data-t="2" title="Show this month">This Month</button></nav>
 <main><section class="show"></section><section></section><section></section></main>
@@ -152,7 +163,8 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <h2>✨ Welcome to Zenit</h2>
  <p>Zenit turns your Google Calendar into one colorful, friendly screen. Today, this week, this month and the whole year, all at a glance, plus a chat assistant that answers in plain words.</p>
  <div><h3>What you can do</h3><ul>
-  <li><b>Connect Google Calendar</b>: read-only sign-in. Zenit can never edit or delete your events.</li>
+  <li><b>Connect Google Calendar</b>: read-only sign-in by default. Zenit only asks for permission to add events if you tap Add event and approve it.</li>
+  <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”, or in the chat start with “add”. Undo removes what you just added.</li>
   <li><b>Today / This Week / This Month</b>: three live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
   <li><b>Calendar pills</b>: tap a colored pill to hide or show a whole calendar.</li>
   <li><b>Search and keyword highlight</b>: filter events, or highlight a word and dim the rest.</li>
@@ -180,6 +192,28 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <div class="row"><button class="on" id="askgo" title="Send your access request">Send request</button><button title="Close this window" onclick="ask.close()">Close</button></div>
  <div id="askmsg" role="status"></div>
 </dialog>
+<dialog id="add" aria-label="Add event">
+ <div id="aform">
+  <h2>Add event</h2>
+  <div id="aquickrow">
+   <label>Quick add<input id="aquick" maxlength="200" autocomplete="off" placeholder="Lunch with Ana Tuesday 2pm" aria-label="Quick add in plain words"></label>
+   <button id="aquickgo" type="button" title="Let Google read the sentence and create the event">Quick add</button>
+   <small>Or fill in the details below.</small>
+  </div>
+  <label>Title<input id="atitle" maxlength="200" autocomplete="off" placeholder="What is it?"></label>
+  <label>Calendar<select id="acal" title="Which calendar to add the event to"></select></label>
+  <label>Date<input id="adate" type="date"></label>
+  <label class="chk"><input id="aallday" type="checkbox"> All day</label>
+  <div class="row" id="atimes">From <input id="astart" type="time" style="width:auto"> to <input id="aend" type="time" style="width:auto"></div>
+  <label>Place (optional)<input id="aloc" maxlength="200" autocomplete="off"></label>
+  <label>Notes (optional)<textarea id="anotes" maxlength="1000"></textarea></label>
+  <label class="chk" id="ameetrow"><input id="ameet" type="checkbox"> Add a Google Meet link</label>
+  <small id="anote"></small>
+  <div id="aerr" role="alert"></div>
+  <div class="row"><button class="on" id="acreate" type="button" title="Create the event">Create event</button><button type="button" title="Close this window" onclick="add.close()">Close</button></div>
+ </div>
+ <div id="adone" hidden></div>
+</dialog>
 <dialog id="settings">
  <h2>Settings</h2>
  <label>Google OAuth Client ID<input id="cid" spellcheck="false"></label>
@@ -192,13 +226,16 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
 /* TOKEN FLOW (all client-side, no server, no client secret)
  1. "Connect" asks Google Identity Services (GIS) for an access token in a Google popup.
  2. GIS returns a short-lived token (about 1 hour) with read-only calendar scope.
+    Only when you press "Add event" does Zenit ask for the extra calendar.events scope (incremental consent).
  3. The token lives only in the `token` variable. It is never stored, so a reload signs you out here.
     Your calendars and this year's events ARE saved in localStorage, so they still show after a reload.
  4. Each API call sends it as "Authorization: Bearer <token>" directly to googleapis.com.
  5. "Disconnect" revokes the token and deletes the saved calendar. */
 const CLIENT_ID='521339335244-qdf2p36gf3nvsl4eke6bvusgcpinsg09.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/calendar.readonly';
+const WRITE_SCOPE='https://www.googleapis.com/auth/calendar.events'; // asked only when you first add an event
 const API='https://www.googleapis.com/calendar/v3/';
+let demoExtra=[],canWrite=false,lastMade=null;
 const $=s=>document.querySelector(s);
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let token=null,demo=false,real={cals:[],events:[]},data=real,word='',shown=[],loadId=0;
@@ -260,7 +297,7 @@ async function load(){
   const y=now.getFullYear(),end=new Date(Math.max(new Date(y+1,0,1),day(now,7)));
   try{
     const cals=(await api('users/me/calendarList')).filter(c=>c.selected||c.primary)
-      .map(c=>({id:c.id,name:c.summaryOverride||c.summary,color:c.backgroundColor||'#777'}));
+      .map(c=>({id:c.id,name:c.summaryOverride||c.summary,color:c.backgroundColor||'#777',role:c.accessRole,primary:!!c.primary}));
     const res=await Promise.allSettled(cals.map(c=>api('calendars/'+encodeURIComponent(c.id)+'/events',
       {timeMin:new Date(y,0,1).toISOString(),timeMax:end.toISOString(),singleEvents:true,orderBy:'startTime',maxResults:2500})));
     if(id!==loadId||!token)return;
@@ -284,7 +321,7 @@ function sample(){
     ev(0,1,11,90,'Family brunch','Home'),ev(0,2,18,60,'Yoga class','Studio'),
     ev(1,3,10,120,'Planning workshop','HQ'),ev(1,3,15,30,'Budget call'),ev(0,5,17,45,'Dentist appointment'),
     ev(1,6,12,60,'Project review','','https://meet.google.com/'),ev(1,10,9,180,'Quarterly planning','HQ'),
-    ev(2,13,0,1440,'Christmas Eve'),ev(2,14,0,1440,'Christmas Day'),ev(0,17,20,120,'Dinner with friends'),ev(2,20,0,1440,'New Year’s Eve')]};
+    ev(2,13,0,1440,'Christmas Eve'),ev(2,14,0,1440,'Christmas Day'),ev(0,17,20,120,'Dinner with friends'),ev(2,20,0,1440,'New Year’s Eve'),...demoExtra.map(e=>({...e,cal:C.find(c=>c.id===e.cal.id)||e.cal}))]};
 }
 function row(e,when,cls=''){
   const i=shown.push(e)-1,hay=(e.title+' '+e.loc+' '+e.desc).toLowerCase();
@@ -354,12 +391,12 @@ function inspect(e){
 const status=()=>$('#connect').textContent=token?'Disconnect':'Connect Google Calendar';
 function setDemo(v){demo=v;data=v?sample():real;word='';$('#kw').value='';$('#demo').classList.toggle('on',v);say(v?'Showing sample events.':savedNote());render()}
 function connect(){
-  if(token){google.accounts.oauth2.revoke(token);token=null;clearReal();return status()}
+  if(token){google.accounts.oauth2.revoke(token);token=null;canWrite=false;lastMade=null;$('#undo').hidden=true;clearReal();return status()}
   if(!window.google?.accounts)return say('Google sign-in has not loaded. Check your connection or content blocker, then try again.');
   google.accounts.oauth2.initTokenClient({client_id:store.get('cid')||CLIENT_ID,scope:SCOPE,
     callback:r=>{
       if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return say('Calendar access was not granted. Connect again and allow it.');
-      token=r.access_token;status();setDemo(false);load();
+      token=r.access_token;canWrite=google.accounts.oauth2.hasGrantedAllScopes(r,WRITE_SCOPE);status();setDemo(false);load();
     },
     error_callback:e=>say(e.type==='popup_failed_to_open'?'Allow pop-ups for this site, then connect again.':'Sign-in was not completed.')
   }).requestAccessToken();
@@ -502,6 +539,125 @@ let prompter=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e});
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#install').hidden=true;
 $('#install').onclick=()=>{if(prompter){prompter.prompt();prompter=null}else $('#how').showModal()};
+/* ADD EVENT. Read-only stays the default: the extra calendar.events permission is requested only when you
+   first create an event (or use Quick add), in Google's own popup. In Demo Mode nothing is sent to Google. */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const addCals=()=>demo?data.cals.filter(c=>c.id!=='demo-Holidays'):real.cals.filter(c=>c.role==='owner'||c.role==='writer');
+const aerr=t=>$('#aerr').textContent=t||'';
+function grantWrite(){return new Promise((ok,no)=>{
+  if(!window.google?.accounts)return no(Error('Google sign-in has not loaded. Check your connection or content blocker, then try again.'));
+  google.accounts.oauth2.initTokenClient({client_id:store.get('cid')||CLIENT_ID,scope:SCOPE+' '+WRITE_SCOPE,
+    callback:r=>{
+      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,WRITE_SCOPE))return no(Error('Permission to add events was not granted. Try again and allow it.'));
+      token=r.access_token;canWrite=true;status();ok();
+    },
+    error_callback:e=>no(Error(e.type==='popup_failed_to_open'?'Allow pop-ups for this site, then try again.':'Permission was not completed.'))
+  }).requestAccessToken();
+})}
+async function gwrite(path,method,body,params){
+  if(!canWrite)await grantWrite();
+  const r=await fetch(API+path+(params?'?'+new URLSearchParams(params):''),{method,headers:{Authorization:'Bearer '+token,...(body&&{'Content-Type':'application/json'})},body:body?JSON.stringify(body):undefined});
+  const j=r.status===204?{}:await r.json().catch(()=>({}));
+  if(!r.ok){
+    if(r.status===401){token=null;canWrite=false;status();throw Error('Session expired. Connect again.')}
+    if(r.status===403&&/insufficient|scope/i.test(JSON.stringify(j))){canWrite=false;throw Error('Zenit does not have permission to add events yet. Press the button again and allow it.')}
+    throw Error(j.error?.message||'Google Calendar request failed.');
+  }
+  return j;
+}
+function openAdd(text=''){
+  if(!demo&&!token)return say('Connect Google Calendar first, or try Demo Mode.');
+  const cals=addCals();
+  if(!cals.length)return say('No calendar you can add to was found. Press Refresh and try again.');
+  const n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()+1),e=new Date(+s+36e5);
+  $('#acal').innerHTML=cals.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const prim=cals.find(c=>c.primary);if(prim)$('#acal').value=prim.id;
+  $('#atitle').value=demo?text:'';$('#aquick').value=demo?'':text;
+  $('#adate').value=ymd(s);$('#astart').value=hm(s);$('#aend').value=e.getDate()===s.getDate()?hm(e):'23:59';
+  $('#aallday').checked=false;$('#atimes').hidden=false;$('#aloc').value=$('#anotes').value='';$('#ameet').checked=false;
+  $('#aquickrow').hidden=$('#ameetrow').hidden=demo;
+  $('#anote').textContent=demo?'Demo Mode: this stays in Zenit and is never sent to Google.':canWrite?'The event will be added to your Google Calendar.':'First time: Google will ask you to allow adding events. Zenit only adds events you create here, and Undo removes them.';
+  aerr('');$('#aform').hidden=false;$('#adone').hidden=true;$('#add').showModal();
+  (text&&!demo?$('#aquick'):$('#atitle')).focus();
+}
+function eventBody(){
+  const title=$('#atitle').value.trim(),d=$('#adate').value;
+  if(!title)throw Error('Give the event a title.');
+  if(!d)throw Error('Choose a date.');
+  const b={summary:title},loc=$('#aloc').value.trim(),desc=$('#anotes').value.trim(),[y,m,dd]=d.split('-').map(Number);
+  if(loc)b.location=loc;if(desc)b.description=desc;
+  if($('#aallday').checked){b.start={date:d};b.end={date:ymd(new Date(y,m-1,dd+1))}}
+  else{
+    const [sh,sm]=$('#astart').value.split(':').map(Number),[eh,em]=$('#aend').value.split(':').map(Number);
+    if([sh,sm,eh,em].some(isNaN))throw Error('Choose a start and end time.');
+    const a=new Date(y,m-1,dd,sh,sm),z=new Date(y,m-1,dd,eh,em),tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if(z<=a)throw Error('The end must be after the start.');
+    b.start={dateTime:a.toISOString(),timeZone:tz};b.end={dateTime:z.toISOString(),timeZone:tz};
+  }
+  return b;
+}
+function putEvent(ev){ // show a new event everywhere without reloading
+  if(demo){demoExtra.push(ev);data.events.push(ev);return}
+  const y=ev.s.getFullYear();
+  for(const arr of new Set([real.events,yc[y],cy.y===y?cy.events:null]))if(arr&&!arr.includes(ev))arr.push(ev);
+  saveCal();
+}
+function dropEvent(id){
+  const gone=x=>x.gid===id;
+  for(const arr of new Set([real.events,data.events,demoExtra,...Object.values(yc),cy.events]))if(arr)for(let i=arr.length-1;i>=0;i--)if(gone(arr[i]))arr.splice(i,1);
+}
+function done(ev,wasDemo){
+  putEvent(ev);lastMade={id:ev.gid,cal:ev.cal.id,demo:wasDemo};
+  $('#undo').hidden=false;render();
+  $('#adone').innerHTML=`<h2>Added ✓</h2><div><span class="dot" style="--c:${esc(ev.cal.color)}"></span><b>${esc(ev.title)}</b></div>
+   <div>${short(ev.s)}${ev.allDay?', all day':', '+time(ev.s)+' to '+time(ev.e)}</div>
+   ${ev.link?`<a href="${esc(ev.link)}" target="_blank" rel="noopener">Open in Google Calendar</a>`:'<small>Demo event: it stays in Zenit only.</small>'}
+   <div class="row"><button id="aundo" type="button" title="Remove this event again">Undo</button><button id="aanother" type="button" title="Add another event">Add another</button><button class="on" type="button" onclick="add.close()">Close</button></div>`;
+  $('#aform').hidden=true;$('#adone').hidden=false;
+}
+async function createEvent(){
+  aerr('');const btn=$('#acreate');
+  let b;try{b=eventBody()}catch(e){return aerr(e.message)}
+  const calId=$('#acal').value,cal=addCals().find(c=>c.id===calId);if(!cal)return aerr('Choose a calendar.');
+  if(demo){
+    const s=b.start.date?new Date(b.start.date+'T00:00'):new Date(b.start.dateTime),e=b.end.date?new Date(b.end.date+'T00:00'):new Date(b.end.dateTime);
+    return done({cal,allDay:!!b.start.date,s,e,title:b.summary,loc:b.location||'',desc:b.description||'',att:[],video:'',link:'',free:false,gid:'demo-'+Date.now()},true);
+  }
+  if($('#ameet').checked)b.conferenceData={createRequest:{requestId:crypto.randomUUID(),conferenceSolutionKey:{type:'hangoutsMeet'}}};
+  btn.disabled=true;
+  try{
+    const j=await gwrite('calendars/'+encodeURIComponent(cal.id)+'/events','POST',b,{conferenceDataVersion:1});
+    const ev=parse(j,cal);ev.gid=j.id;done(ev,false);
+  }catch(e){aerr(e.message)}finally{btn.disabled=false}
+}
+async function quickAdd(){
+  aerr('');const t=$('#aquick').value.trim();
+  if(!t)return aerr('Type something like “Lunch with Ana Tuesday 2pm”.');
+  const cal=addCals().find(c=>c.id===$('#acal').value);if(!cal)return aerr('Choose a calendar.');
+  const btn=$('#aquickgo');btn.disabled=true;
+  try{
+    const j=await gwrite('calendars/'+encodeURIComponent(cal.id)+'/events/quickAdd','POST',null,{text:t});
+    const ev=parse(j,cal);ev.gid=j.id;done(ev,false);
+  }catch(e){aerr(e.message)}finally{btn.disabled=false}
+}
+async function undoAdd(){
+  const m=lastMade;if(!m)return;
+  try{
+    if(!m.demo)await gwrite('calendars/'+encodeURIComponent(m.cal)+'/events/'+encodeURIComponent(m.id),'DELETE');
+    dropEvent(m.id);lastMade=null;$('#undo').hidden=true;if(!m.demo)saveCal();render();say('Event removed.');
+    if($('#add').open)$('#add').close();
+  }catch(e){say(e.message);if($('#add').open)$('#adone').insertAdjacentHTML('beforeend','<p>'+esc(e.message)+'</p>')}
+}
+$('#addbtn').onclick=()=>openAdd();
+$('#acreate').onclick=createEvent;
+$('#aquickgo').onclick=quickAdd;
+$('#aquick').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();quickAdd()}};
+$('#aallday').onchange=e=>$('#atimes').hidden=e.target.checked;
+$('#astart').onchange=()=>{const[a,b]=$('#astart').value.split(':').map(Number);if(isNaN(a))return;const t=a*60+b+60;$('#aend').value=t>=1440?'23:59':pad(Math.floor(t/60))+':'+pad(t%60)};
+$('#undo').onclick=undoAdd;
+$('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aundo')undoAdd();if(b.id==='aanother')openAdd()});
 /* ZENIT CHAT: talks to the Cloudflare worker "cal" (Pollinations). Only a compact text digest of your events is sent, never the Google token. */
 const CHAT_URL='https://cal.paniaguai.workers.dev'; // change to your worker URL
 let chatMsgs=[],chatKey='',chatGen=0,chatBusy=false,cy={y:0,at:0,events:[]};
@@ -525,7 +681,7 @@ function chatCtx(){
     parts[on(e,t0,t1)?'TODAY':on(e,t1,wEnd)?'REST OF THIS WEEK':e.s<mEnd?'REST OF THIS MONTH':'REST OF THE YEAR'].push(e);
     const m=fmt(e.s<t0?t0:e.s,{month:'short'});per[m]=(per[m]||0)+1;
   }
-  let out='NOW: '+fmt(now,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+', '+time(now)+'\nSOURCE: '+(demo?'DEMO sample data':token?'Google Calendar, read only':'saved copy from '+savedWhen()+', may be out of date')+'\nCALENDARS: '+data.cals.filter(c=>!hidden.has(c.id)).map(c=>c.name).join(', ').slice(0,200);
+  let out='NOW: '+fmt(now,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+', '+time(now)+'\nSOURCE: '+(demo?'DEMO sample data':token?(canWrite?'Google Calendar':'Google Calendar, read only'):'saved copy from '+savedWhen()+', may be out of date')+'\nCALENDARS: '+data.cals.filter(c=>!hidden.has(c.id)).map(c=>c.name).join(', ').slice(0,200);
   if(yearOk)out+='\nUPCOMING EVENTS PER MONTH: '+Object.entries(per).map(([m,n])=>m+' '+n).join(', ');
   let left=6800-out.length;
   for(const k in parts){
@@ -562,6 +718,10 @@ function chatSync(){ // starts a fresh conversation (with a greeting) whenever t
 function chatSend(t){
   t=t.trim();if(!t||chatBusy)return;
   if(chatKey==='none'){cadd('user',t);return void cadd('bot','Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.')}
+  if(/^(add|create|schedule|new event)\b(?!\s+(up|together)\b)/i.test(t)){
+    cadd('user',t);cadd('bot','Opening the add-event form. Check the details, then press '+(demo?'Create event.':'Quick add or Create event.'));
+    return void openAdd(t.replace(/^(add|create|schedule)\s+(an?\s+)?(new\s+)?(event\s+)?/i,'').replace(/^new event\s*/i,''));
+  }
   stopVoice();talk(t,true);
 }
 /* Read aloud: Zenit speaks each reply with the browser's built-in voice (no server, no cost). */
