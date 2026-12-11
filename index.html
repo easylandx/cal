@@ -73,6 +73,21 @@ section:nth-child(2){--a:#8b3ffc}section:nth-child(3){--a:#0fa3a3}h2{color:var(-
 #next a{flex:none;background:#2a1650;color:#fff;text-decoration:none}
 .slot{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.slot input{width:auto}
 h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:none;border-radius:9px}
+
+/* Zenit chat */
+#chat{flex:none;display:flex;flex-direction:column;height:clamp(240px,34dvh,330px);border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+#chath{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 16px;background:linear-gradient(100deg,#8b3ffc,#e8357a);color:#fff;font-weight:600}
+#chath small{margin-left:auto;font-weight:400;opacity:.85}
+#chatlog{flex:1;min-height:0;overflow:auto;padding:12px 16px 4px 16px;display:flex;flex-direction:column;gap:8px}
+.cm{max-width:min(640px,88%);padding:8px 13px 8px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm.bot{align-self:flex-start;background:var(--bg);border-bottom-left-radius:5px}
+.cm.me{align-self:flex-end;background:#8b3ffc;color:#fff;border-bottom-right-radius:5px}
+.cm.typing{opacity:.55}
+#chatchips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 16px 6px 16px}
+#chatchips button{font-size:12px;padding:4px 11px 4px 11px}
+#chatform{display:flex;gap:8px;padding:4px 12px 12px 12px}
+#chatform input{flex:1;min-width:0}
+#chatsend{background:linear-gradient(100deg,#8b3ffc,#e8357a);color:#fff;border:0}
 </style>
 </head>
 <body>
@@ -84,6 +99,12 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
  <button id="askbtn">Request access</button>
  <button id="connect">Connect Google Calendar</button>
 </header>
+<div id="chat" role="region" aria-label="Chat with Zenit">
+ <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small></div>
+ <div id="chatlog" aria-live="polite"></div>
+ <div id="chatchips"><button type="button" data-ask="What do I have today?">Today</button><button type="button" data-ask="What does my week look like?">This week</button><button type="button" data-ask="What is coming up this month?">This month</button><button type="button" data-ask="Give me an overview of my year.">This year</button><button type="button" data-ask="When am I free this week?">Free time</button></div>
+ <form id="chatform"><input id="chatin" maxlength="300" autocomplete="off" placeholder="Ask Zenit about your calendar" aria-label="Message Zenit"><button id="chatsend">Send</button></form>
+</div>
 <div id="hero"><svg viewBox="0 0 800 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle id="orb" cx="650" cy="40" r="24" fill="#ffd23f"/>
 <path d="M0 75Q150 25 330 75T800 60V100H0Z" fill="#34c3a6"/><path d="M0 92Q220 55 430 88T800 82V100H0Z" fill="#168f86"/>
@@ -248,7 +269,7 @@ function render(){
   const h=now.getHours(),night=h<7||h>=20;
   $('#hello').textContent=h<12?'Good morning ☀️':h<20?'Good afternoon 🌼':'Good evening 🌙';
   $('#hero').classList.toggle('night',night);$('#orb').setAttribute('fill',night?'#f4f1ff':'#ffd23f');
-  nextUp();if($('#free').open)drawFree();
+  nextUp();chatSync();if($('#free').open)drawFree();
   if($('#year').open)drawYear();
 }
 function inspect(e){
@@ -400,6 +421,71 @@ let prompter=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e});
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#install').hidden=true;
 $('#install').onclick=()=>{if(prompter){prompter.prompt();prompter=null}else $('#how').showModal()};
+/* ZENIT CHAT: talks to the Cloudflare worker "cal" (Pollinations). Only a compact text digest of your events is sent, never the Google token. */
+const CHAT_URL='https://cal.paniaguai.workers.dev'; // change to your worker URL
+let chatMsgs=[],chatKey='',chatGen=0,chatBusy=false,cy={y:0,at:0,events:[]};
+const clog=$('#chatlog');
+function cadd(role,text){const d=document.createElement('div');d.className='cm '+(role==='user'?'me':'bot');d.textContent=text;clog.append(d);clog.scrollTop=clog.scrollHeight;return d}
+async function chatYear(){ // whole current year, fetched when you first ask, cached 10 min
+  const y=new Date().getFullYear();
+  if(!token||demo||(cy.y===y&&Date.now()-cy.at<6e5))return;
+  const cals=real.cals;
+  const res=await Promise.allSettled(cals.map(c=>api('calendars/'+encodeURIComponent(c.id)+'/events',{timeMin:new Date(y,0,1).toISOString(),timeMax:new Date(y+1,0,1).toISOString(),singleEvents:true,orderBy:'startTime',maxResults:2500})));
+  cy={y,at:Date.now(),events:res.flatMap((r,i)=>r.status==='fulfilled'?r.value.filter(v=>v.status!=='cancelled'&&!v.attendees?.some(a=>a.self&&a.responseStatus==='declined')).map(v=>parse(v,cals[i])):[])};
+}
+function chatCtx(){
+  const now=new Date,y=now.getFullYear(),t0=day(now),t1=day(now,1),wEnd=day(monday(now),7),mEnd=new Date(y,now.getMonth()+1,1),yEnd=new Date(y+1,0,1);
+  const yearOk=demo||cy.y===y;
+  const src=[...data.events,...(demo?(yr===y?yearEvents():[]):(cy.y===y?cy.events:[]))],seen=new Set;
+  const ev=src.filter(e=>{const k=e.cal.id+'|'+e.title+'|'+(+e.s);if(seen.has(k)||hidden.has(e.cal.id))return false;seen.add(k);return e.e>t0&&e.s<yEnd}).sort((a,b)=>a.s-b.s);
+  const line=e=>short(e.s)+' '+(e.allDay?'all day'+(day(e.e,-1)>e.s?' until '+short(day(e.e,-1)):''):time(e.s)+'-'+time(e.e))+' | '+e.title.slice(0,70)+(e.loc&&!e.loc.startsWith('http')?' @ '+e.loc.slice(0,40):'')+' | '+e.cal.name.slice(0,20);
+  const parts={'TODAY':[],'REST OF THIS WEEK':[],'REST OF THIS MONTH':[],'REST OF THE YEAR':[]},per={};
+  for(const e of ev){
+    parts[on(e,t0,t1)?'TODAY':on(e,t1,wEnd)?'REST OF THIS WEEK':e.s<mEnd?'REST OF THIS MONTH':'REST OF THE YEAR'].push(e);
+    const m=fmt(e.s<t0?t0:e.s,{month:'short'});per[m]=(per[m]||0)+1;
+  }
+  let out='NOW: '+fmt(now,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+', '+time(now)+'\nSOURCE: '+(demo?'DEMO sample data':'Google Calendar, read only')+'\nCALENDARS: '+data.cals.filter(c=>!hidden.has(c.id)).map(c=>c.name).join(', ').slice(0,200);
+  if(yearOk)out+='\nUPCOMING EVENTS PER MONTH: '+Object.entries(per).map(([m,n])=>m+' '+n).join(', ');
+  let left=6800-out.length;
+  for(const k in parts){
+    if(k==='REST OF THE YEAR'&&!yearOk){out+='\n'+k+': not loaded yet (it loads when the person asks a question)';continue}
+    const l=parts[k];out+='\n'+k+' ('+l.length+'):';if(!l.length){out+=' none';continue}
+    let n=0;for(const e of l){const t='\n'+line(e);if(t.length>left-60)break;out+=t;left-=t.length;n++}
+    if(n<l.length)out+='\n(+'+(l.length-n)+' more not shown)';
+  }
+  return out;
+}
+async function talk(text,show){
+  if(chatBusy)return;chatBusy=true;const gen=chatGen;
+  if(show)cadd('user',text);
+  chatMsgs.push({role:'user',content:text});
+  const wait=cadd('bot','…');wait.classList.add('typing');
+  try{
+    if(show)await chatYear();
+    const r=await fetch(CHAT_URL+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatMsgs.slice(-10),context:chatCtx(),lang:'en'})});
+    const j=await r.json();
+    if(!r.ok||!j.reply)throw Error(j.error?.message||'No reply');
+    if(gen!==chatGen)return wait.remove();
+    wait.textContent=j.reply;wait.classList.remove('typing');chatMsgs.push({role:'assistant',content:j.reply});
+  }catch(e){
+    if(gen===chatGen){wait.textContent='I could not reach my brain just now. Please try again in a moment.';wait.classList.remove('typing');chatMsgs.pop()}
+  }finally{if(gen===chatGen)chatBusy=false;clog.scrollTop=clog.scrollHeight}
+}
+function chatSync(){ // starts a fresh conversation (with a greeting) whenever the data source changes
+  const key=demo?'demo':(token&&real.cals.length)?'real':'none';
+  if(key===chatKey)return;
+  chatKey=key;chatGen++;chatBusy=false;chatMsgs=[];clog.textContent='';
+  if(key==='none')return cadd('bot','Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.');
+  talk('Hello! Greet me warmly in one short line, then remind me of today’s events and anything important coming up this week. Keep it brief.',false);
+}
+function chatSend(t){
+  t=t.trim();if(!t||chatBusy)return;
+  if(chatKey==='none'){cadd('user',t);return void cadd('bot','Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.')}
+  talk(t,true);
+}
+$('#chatform').onsubmit=e=>{e.preventDefault();const i=$('#chatin'),t=i.value;i.value='';chatSend(t)};
+$('#chatchips').onclick=e=>{const b=e.target.closest('button');if(b)chatSend(b.dataset.ask)};
+
 render();
 </script>
 </body>
