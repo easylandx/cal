@@ -227,7 +227,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
   <label class="chk" id="ameetrow"><input id="ameet" type="checkbox"> Add a Google Meet link</label>
   <small id="anote"></small>
   <div id="aerr" role="alert"></div>
-  <div class="row"><button class="on" id="acreate" type="button" title="Create the event">Create event</button><button type="button" title="Close this window" onclick="add.close()">Close</button></div>
+  <div class="row"><button class="on" id="acreate" type="button" title="Create the event">Create event</button><button id="aideas" type="button" title="Get event ideas for the categories your week is missing">✨ Ideas</button><button type="button" title="Close this window" onclick="add.close()">Close</button></div>
  </div>
  <div id="adone" hidden></div>
 </dialog>
@@ -632,7 +632,7 @@ function done(ev,wasDemo){
   $('#adone').innerHTML=`<h2>Added ✓</h2><div><span class="dot" style="--c:${esc(ev.cal.color)}"></span><b>${esc(ev.title)}</b></div>
    <div>${short(ev.s)}${ev.allDay?', all day':', '+time(ev.s)+' to '+time(ev.e)}</div>
    ${ev.link?`<a href="${esc(ev.link)}" target="_blank" rel="noopener">Open in Google Calendar</a>`:'<small>Demo event: it stays in Zenit only.</small>'}
-   <div class="row"><button id="aundo" type="button" title="Remove this event again">Undo</button><button id="aanother" type="button" title="Add another event">Add another</button><button class="on" type="button" onclick="add.close()">Close</button></div>`;
+   <div class="row"><button id="aundo" type="button" title="Remove this event again">Undo</button><button id="aanother" type="button" title="Add another event">Add another</button><button id="aideas2" type="button" title="Get more event ideas">✨ Ideas</button><button class="on" type="button" onclick="add.close()">Close</button></div>`;
   $('#aform').hidden=true;$('#adone').hidden=false;
 }
 async function createEvent(){
@@ -675,7 +675,7 @@ $('#aquick').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();quickAdd()}};
 $('#aallday').onchange=e=>$('#atimes').hidden=e.target.checked;
 $('#astart').onchange=()=>{const[a,b]=$('#astart').value.split(':').map(Number);if(isNaN(a))return;const t=a*60+b+60;$('#aend').value=t>=1440?'23:59':pad(Math.floor(t/60))+':'+pad(t%60)};
 $('#undo').onclick=undoAdd;
-$('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aundo')undoAdd();if(b.id==='aanother')openAdd()});
+$('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aundo')undoAdd();if(b.id==='aanother')openAdd();if(b.id==='aideas'||b.id==='aideas2'){$('#add').close();$('#sugbtn').click()}});
 /* IDEAS: suggests events by category. It reads which categories your next 7 days already have (matched by words in event
    titles) and fits ideas for the missing ones into your free gaps. All local rules: nothing is sent anywhere. */
 const CATS={
