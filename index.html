@@ -90,6 +90,7 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
 #chath small{margin-left:auto;font-weight:400;opacity:.85}
 #chath button{background:#fff3;color:#fff;border:0;padding:3px 11px 3px 11px;font-size:12px}
 #chatlog{flex:1;min-height:0;overflow:auto;padding:12px 16px 4px 16px;display:flex;flex-direction:column;gap:8px}
+.cm button{font-size:12px;padding:3px 12px;margin-top:8px}
 .cm{max-width:min(640px,88%);padding:8px 13px 8px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm.bot{align-self:flex-start;background:var(--bg);border-bottom-left-radius:5px}
 .cm.me{align-self:flex-end;background:#8b3ffc;color:#fff;border-bottom-right-radius:5px}
@@ -150,7 +151,7 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
  <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small><button id="voice" type="button" title="Turn Zenit's spoken replies on or off" aria-pressed="true">🔊 Voice on</button></div>
  <div id="chatlog" aria-live="polite"></div>
  <div id="chatchips"><button type="button" title="Ask Zenit about today" data-ask="What do I have today?">Today</button><button type="button" title="Ask Zenit about your week" data-ask="What does my week look like?">This week</button><button type="button" title="Ask Zenit about this month" data-ask="What is coming up this month?">This month</button><button type="button" title="Ask Zenit for a year overview" data-ask="Give me an overview of my year.">This year</button><button type="button" title="Ask Zenit when you are free" data-ask="When am I free this week?">Free time</button></div>
- <form id="chatform"><input id="chatin" title="Type a question about your calendar and press Enter" maxlength="300" autocomplete="off" placeholder="Ask Zenit about your calendar" aria-label="Message Zenit"><button id="chatsend" title="Send your message to Zenit">Send</button></form>
+ <form id="chatform"><input id="chatin" title="Type a question about your calendar and press Enter" maxlength="300" autocomplete="off" placeholder="Ask Zenit, or say “add lunch tomorrow 2pm”" aria-label="Message Zenit"><button id="chatsend" title="Send your message to Zenit">Send</button></form>
 </div>
 <div id="hero"><svg viewBox="0 0 800 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle id="orb" cx="650" cy="40" r="24" fill="#ffd23f"/>
@@ -182,7 +183,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <div><h3>What you can do</h3><ul>
   <li><b>Connect Google Calendar</b>: read-only sign-in by default. Zenit only asks for permission to add events if you tap Add event and approve it.</li>
   <li><b>Ideas</b>: shows which categories (health, friends, learning, family…) your week lacks and suggests events in your free gaps. Tap Add to review one. In the chat, type “ideas”.</li>
-  <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”, or in the chat start with “add”. Undo removes what you just added.</li>
+  <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”. In the chat just say “add dentist Friday 5pm” (or “añade comida mañana a las 14:30”) and Zenit creates it right away, no form. Undo removes what you just added.</li>
   <li><b>Today / This Week / This Month</b>: three live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
   <li><b>Calendar pills</b>: tap a colored pill to hide or show a whole calendar.</li>
   <li><b>Search and keyword highlight</b>: filter events, or highlight a word and dim the rest.</li>
@@ -676,12 +677,13 @@ async function quickAdd(){
     const ev=parse(j,cal);ev.gid=j.id;done(ev,false);
   }catch(e){aerr(e.message)}finally{btn.disabled=false}
 }
-async function undoAdd(){
-  const m=lastMade;if(!m)return;
+async function undoAdd(m=lastMade){
+  if(!m)return false;
   try{
     if(!m.demo)await gwrite('calendars/'+encodeURIComponent(m.cal)+'/events/'+encodeURIComponent(m.id),'DELETE');
-    dropEvent(m.id);lastMade=null;$('#undo').hidden=true;if(!m.demo)saveCal();render();say('Event removed.');
+    dropEvent(m.id);if(lastMade===m){lastMade=null;$('#undo').hidden=true}if(!m.demo)saveCal();render();say('Event removed.');
     if($('#add').open)$('#add').close();
+    return true;
   }catch(e){say(e.message);if($('#add').open)$('#adone').insertAdjacentHTML('beforeend','<p>'+esc(e.message)+'</p>')}
 }
 $('#addbtn').onclick=()=>openAdd();
@@ -690,7 +692,7 @@ $('#aquickgo').onclick=quickAdd;
 $('#aquick').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();quickAdd()}};
 $('#aallday').onchange=e=>$('#atimes').hidden=e.target.checked;
 $('#astart').onchange=()=>{const[a,b]=$('#astart').value.split(':').map(Number);if(isNaN(a))return;const t=a*60+b+60;$('#aend').value=t>=1440?'23:59':pad(Math.floor(t/60))+':'+pad(t%60)};
-$('#undo').onclick=undoAdd;
+$('#undo').onclick=()=>undoAdd();
 $('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aundo')undoAdd();if(b.id==='aanother')openAdd();if(b.id==='aideas'||b.id==='aideas2'){$('#add').close();$('#sugbtn').click()}});
 /* IDEAS: suggests events by category. It reads which categories your next 7 days already have (matched by words in event
    titles) and fits ideas for the missing ones into your free gaps. All local rules: nothing is sent anywhere. */
@@ -808,14 +810,183 @@ function chatSync(){ // starts a fresh conversation (with a greeting) whenever t
   if(key==='none')return cadd('bot','Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.');
   talk('Hello! Greet me warmly in one short line, then remind me of today’s events and anything important coming up this week. Keep it brief.',false);
 }
+/* CHAT ADD: write “add lunch with Ana Friday 2pm” (English or Spanish) and Zenit reads the title, day, time and length
+   itself, creates the event straight away and shows Undo in the chat. Local rules only: the sentence is never sent anywhere
+   except to Google Calendar as the finished event. If something essential is missing, Zenit asks one short question. */
+const WDAY={sunday:0,domingo:0,monday:1,lunes:1,tuesday:2,martes:2,wednesday:3,miercoles:3,thursday:4,jueves:4,friday:5,viernes:5,saturday:6,sabado:6};
+const MON={ene:0,jan:0,feb:1,mar:2,abr:3,apr:3,may:4,jun:5,jul:6,ago:7,aug:7,sep:8,set:8,oct:9,nov:10,dic:11,dec:11};
+const MONRE='january|february|march|april|may|june|july|august|september|sept|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic';
+const WDRE='sunday|monday|tuesday|wednesday|thursday|friday|saturday|domingo|lunes|martes|miercoles|jueves|viernes|sabado';
+const ADDRE=/^\s*(?:please\s+|por favor\s+)?(?:add|create|schedule|book|new event|remind me to|anade|anadir|agrega|agregar|crea|crear|programa|programar|apunta|apuntar|reserva|reservar|recuerdame|nuevo evento)\b(?!\s+(?:up|together)\b)/i;
+const ADDRE_RAW=/^\s*(?:please\s+|por favor\s+)?(?:add|create|schedule|book|new event|remind me to|a[ñn]ade|a[ñn]adir|agrega|agregar|crea|crear|programa|programar|apunta|apuntar|reserva|reservar|recu[ée]rdame|nuevo evento)\b(?!\s+(?:up|together)\b)/i;
+function parseAdd(text,now=new Date){
+  const MAP={á:'a',é:'e',í:'i',ó:'o',ú:'u',ü:'u',ñ:'n',Á:'a',É:'e',Í:'i',Ó:'o',Ú:'u',Ü:'u',Ñ:'n'};
+  const st={s:String(text),n:''};st.n=st.s.replace(/[A-ZÁÉÍÓÚÜÑáéíóúüñ]/g,c=>MAP[c]||c.toLowerCase());
+  const cut=(re,ok)=>{const m=re.exec(st.n);if(!m||(ok&&!ok(m)))return null;const a=m.index,b=a+m[0].length;
+    st.s=st.s.slice(0,a)+' '+st.s.slice(b);st.n=st.n.slice(0,a)+' '+st.n.slice(b);return m};
+  const t0=day(now),assumed=[];let date=null,wd=null,part=null,t1=null,t2=null,dur=0,allDay=false,m;
+  const AP='(am|pm|a\\.m\\.|p\\.m\\.)',TM='(\\d{1,2})(?::(\\d{2}))?\\s*'+AP+'?';
+  const mk=(h,mi,ap)=>({h:+h,mi:+(mi||0),ap:(ap||'').replace(/\./g,'')});
+  // 1. the verb and filler words at the start
+  cut(/^\s*(?:please\s+|por favor\s+)?(?:remind me to|recuerdame que|recuerdame|add|create|schedule|book|set up|make|new event|nuevo evento|anade|anadir|agrega|agregar|crea|crear|programa|programar|apunta|apuntar|reserva|reservar|ponme|pon)\b(?:\s+me)?(?:\s+(?:an?|un|una))?(?:\s+(?:new|nuevo|nueva))?(?:\s+(?:event|evento))?(?:\s+(?:called|named|titled|llamado|llamada|que se llame))?\s*[:\-]?/);
+  cut(/\b(?:to|in|on|into|en|a)\s+(?:my\s+|mi\s+|el\s+)?(?:google\s+)?(?:calendar|calendario|agenda)\b/);
+  // 2. how long
+  if(m=cut(/\b(?:for|durante|por|de duracion)\s+(\d+(?:[.,]\d+)?|an?|one|una?|media|half)\s*(hours?|hrs?|h|horas?|minutes?|mins?|min|minutos?)\b(?:\s+(?:and a half|y media))?/))
+    dur=durOf(m[1],m[2],/half|media/.test(m[0]));
+  // 3. all day
+  if(cut(/\b(?:all[ -]day|todo el dia|dia completo)\b/))allDay=true;
+  // 4. parts of the day and times with “de la tarde”
+  if(m=cut(/\b(?:(?:a las|a la|las|at)\s+)?(\d{1,2})(?::(\d{2}))?\s*(?:h\s*)?de la (manana|tarde|noche)\b/))t1=mk(m[1],m[2],'')&&Object.assign(mk(m[1],m[2],''),{pp:{manana:'morning',tarde:'afternoon',noche:'night'}[m[3]]});
+  if(m=cut(/\besta\s+(manana|tarde|noche)\b/)){date=t0;part={manana:'morning',tarde:'afternoon',noche:'night'}[m[1]]}
+  else if(m=cut(/\b(?:por|en|de)\s+la\s+(manana|tarde|noche)\b/))part={manana:'morning',tarde:'afternoon',noche:'night'}[m[1]];
+  else if(m=cut(/\bthis\s+(morning|afternoon|evening)\b/)){date=t0;part=m[1]==='evening'?'night':m[1]}
+  else if(cut(/\btonight\b/)){date=t0;part='night'}
+  // 5. the day
+  if(!date){
+    if(m=cut(/\b(\d{4})-(\d{2})-(\d{2})\b/))date=new Date(+m[1],+m[2]-1,+m[3]);
+    else if(cut(/\b(?:(?:on|for|para|el)\s+)?(?:the\s+)?(?:day after tomorrow|pasado manana)\b/))date=day(t0,2);
+    else if(cut(/\b(?:(?:for|para)\s+)?(?:tomorrow|tmrw|tomorow|manana)\b/))date=day(t0,1);
+    else if(cut(/\b(?:(?:for|para)\s+)?(?:today|hoy)\b/))date=t0;
+    else if(m=cut(/\b(?:in|en)\s+(\d{1,3})\s+(days?|weeks?|dias?|semanas?)\b/))date=day(t0,+m[1]*(/^(w|s)/.test(m[2])?7:1));
+    else if(m=cut(new RegExp('\\b(?:(?:on|for|para|el)\\s+)?(?:(next|this|proximo|el proximo|este|el)\\s+)?('+WDRE+')(?:\\s+(?:que viene|proximo))?\\b')))wd={i:WDAY[m[2]],next:/next|proximo|que viene/.test(m[0])};
+    else if(m=cut(new RegExp('\\b(?:(?:on|for|para|el)\\s+)?('+MONRE+')\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b')))date=md(MON[m[1].slice(0,3)],+m[2],m[3]);
+    else if(m=cut(new RegExp('\\b(?:(?:on|for|para|el)\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+|de\\s+)?('+MONRE+')\\.?(?:,?\\s+(?:de\\s+)?(\\d{4}))?\\b')))date=md(MON[m[2].slice(0,3)],+m[1],m[3]);
+    else if(m=cut(/\b(?:(?:on|for|para|el)\s+)?(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b(?![:\d])/)){
+      let a=+m[1],b=+m[2];const us=/^en-US/i.test(navigator.language||'');
+      let d=a,mo=b;if(a>12||(!us&&b<=12))[d,mo]=[a,b];else[d,mo]=[b,a];
+      date=md(mo-1,d,m[3]&&(m[3].length===2?'20'+m[3]:m[3]));
+    }
+  }
+  function md(mo,d,y){let dt=new Date(y?+y:now.getFullYear(),mo,d);if(!y&&dt<t0)dt=new Date(now.getFullYear()+1,mo,d);return dt}
+  // 6. the time: a range first, then a single time, then words like noon
+  if(!t1){
+    if(m=cut(new RegExp('\\b(?:(?:from|between|de|desde|entre|at|a las)\\s+)?(?:las\\s+|la\\s+)?'+TM+'\\s*(?:to|until|till|and|a|y|hasta|-|–)\\s*(?:las\\s+|la\\s+)?'+TM+'(?![\\d:])'),
+        x=>/^(from|between|de|desde|entre)\b/.test(x[0].trim())||x[3]||x[6]||x[2]||x[5])){
+      t1=mk(m[1],m[2],m[3]);t2=mk(m[4],m[5],m[6]);
+      if(!t1.ap&&t2.ap){t1.ap=t2.ap;if(t1.h>t2.h&&t1.h!==12)t1.ap=t2.ap==='pm'?'am':'pm'}
+    }
+    else if(m=cut(/\b(?:(?:at|@|around|about|a las|a la|sobre las|las)\s+)?(\d{1,2}):(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?(?![\d])(?:\s*(?:h|hrs?|horas?)\b)?/))t1=mk(m[1],m[2],m[3]||(/^0\d$/.test(m[1])?'am':''));
+    else if(m=cut(/\b(?:(?:at|@|around|about|a las|a la|sobre las|las)\s+)?(\d{1,2})\s*(am|pm|a\.m\.|p\.m\.)(?![a-z])/))t1=mk(m[1],0,m[2]);
+    else if(m=cut(/\b(?:at|@|around|about|a las|a la|sobre las|las)\s+(\d{1,2})(?:\s*(?:h|hrs?|horas?)\b)?(?![\d:])/))t1=mk(m[1],0,'');
+    else if(m=cut(/\b(\d{1,2})\s?h\b/,x=>+x[1]>=0&&+x[1]<=23))t1=mk(m[1],0,'');
+    else if(cut(/\b(?:noon|midday|mediodia)\b/))t1=mk(12,0,'pm');
+    else if(cut(/\b(?:midnight|medianoche)\b/))t1=mk(0,0,'am');
+  }
+  if(!part){
+    if(m=cut(/\b(?:(?:in the|in)\s+)?(morning|afternoon|evening)\b/))part=m[1]==='evening'?'night':m[1];
+  }
+  if(!dur&&(m=cut(/\b(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|minutes?|mins?|min|horas?|minutos?)\b/)))dur=durOf(m[1],m[2],false);
+  function durOf(n,u,half){let v=/^(an?|one|una?)$/.test(n)?1:/^(half|media)$/.test(n)?.5:parseFloat(String(n).replace(',','.'));if(/^(h|hr|hrs|hour|hours|hora|horas)$/.test(u))v*=60;if(half)v+=30;return Math.round(v)}
+  // 7. the title is what is left
+  let title=st.s.replace(/\s+/g,' ').trim(),pv;
+  do{pv=title;title=title.replace(/^(?:(?:on|at|for|in|the|to|el|la|en|de|del|para|and|y|@)\s+|[,.;:\-–]\s*)/i,'').replace(/\s*(?:\b(?:on|at|for|in|the|to|el|la|en|de|del|para|and|y|a|@)|[,.;:\-–])$/i,'').trim()}while(title!==pv);
+  title=title.replace(/^(?:me\s+)/i,'');
+  if(title)title=(title[0].toUpperCase()+title.slice(1)).slice(0,200);
+  const low=title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const meal=/\b(breakfast|desayuno)\b/.test(low)?[8.5,60]:/\b(lunch|almuerzo|comida|brunch)\b/.test(low)?[13.5,90]:/\b(dinner|supper|cena)\b/.test(low)?[20.5,90]:null;
+  const ctx=/\b(dinner|supper|cena)\b/.test(low)?'pm':/\b(breakfast|desayuno)\b/.test(low)?'am':'';
+  if(!title)return{missing:'title'};
+  const PART={morning:9*60,afternoon:15*60,night:20*60};
+  // 8. turn the pieces into minutes
+  let amb=false;
+  const res=t=>{let{h,mi,ap}=t;if(h>23||mi>59)return null;const pp=t.pp||part||'';
+    if(ap==='pm'&&h<12)h+=12;else if(ap==='am'&&h===12)h=0;
+    else if(!ap&&h<=12){
+      if(pp==='morning'||ctx==='am'){if(h===12)h=0}
+      else if(pp||ctx==='pm'){if(h<12)h+=12}
+      else if(h>=1&&h<=6){h+=12;amb=true}
+      else if(h>=7&&h<=11)amb=true;
+    }return h*60+mi};
+  let sm=null,em=null;
+  if(t1){sm=res(t1);if(sm===null)return{missing:'when'}}
+  else if(allDay){}
+  else if(part)sm=PART[part];
+  else if(meal)sm=Math.round(meal[0]*60);
+  if(t2){em=res(Object.assign({},t2,{pp:t1&&t1.pp}));if(em!==null){if(em<=sm)em+=12*60;if(em<=sm)em=null}}
+  if(!t1&&!allDay&&sm!==null)assumed.push('deftime');
+  if(amb)assumed.push('ampm');
+  const hasDay=!!(date||wd);
+  if(!hasDay&&sm===null&&!allDay)return{missing:'when',title};
+  if(hasDay&&sm===null&&!allDay){
+    const dd=date||(wd&&day(t0,(wd.i-t0.getDay()+7)%7||(wd.next?7:0)));
+    return{missing:'time',title,date:dd};
+  }
+  const mkStart=d=>allDay?new Date(d.getFullYear(),d.getMonth(),d.getDate()):new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(sm/60),sm%60);
+  let s;
+  if(wd){let off=(wd.i-t0.getDay()+7)%7;if(wd.next&&off===0)off=7;s=mkStart(day(t0,off));
+    if(!wd.next&&off===0&&!allDay&&s<=now)s=mkStart(day(t0,7))}
+  else if(date)s=mkStart(date);
+  else{s=mkStart(t0);if(!allDay&&s<=now){s=mkStart(day(t0,1));assumed.push('rolled')}}
+  if(allDay)return{title,s,e:new Date(s.getFullYear(),s.getMonth(),s.getDate()+1),allDay:true,assumed};
+  const mins=em!==null?em-sm:(dur||(meal?meal[1]:60));
+  return{title,s,e:new Date(+s+mins*6e4),allDay:false,assumed};
+}
+let chatPend='';
+const ESRE=/\b(anade|anadir|agrega|agregar|crea|crear|programa|programar|apunta|apuntar|reserva|reservar|recuerdame|manana|hoy|lunes|martes|miercoles|jueves|viernes|sabado|domingo|cita|reunion|comida|cena|desayuno|almuerzo|por la|de la|a las|todo el dia|proximo)\b/;
+const isEs=t=>ESRE.test(String(t).replace(/[ÁÉÍÓÚÑáéíóúñ]/g,c=>({á:'a',é:'e',í:'i',ó:'o',ú:'u',ñ:'n',Á:'a',É:'e',Í:'i',Ó:'o',Ú:'u',Ñ:'n'})[c]).toLowerCase());
+const CL={
+  en:{added:'Added ✓',to:'to',all:'all day',undo:'Undo',gone:'Removed ✓',adding:'Adding…',cancel:'Okay, cancelled.',
+    title:'What should I call the event?',when:'When is it? For example “tomorrow 3pm” or “Friday at 6”.',
+    time:(t,d)=>`What time is “${t}” on ${d}? Say a time like 3pm, or “all day”.`,
+    clash:x=>`Heads-up: this overlaps with “${x}”.`,nocal:'I could not find a calendar you can add to. Press Refresh and try again.',
+    rolled:'That time had already passed today, so I used tomorrow.',ampm:'I guessed AM or PM. Tap Undo if that is wrong.',deftime:'You gave no time, so I used a usual one.'},
+  es:{added:'Añadido ✓',to:'a',all:'todo el día',undo:'Deshacer',gone:'Eliminado ✓',adding:'Añadiendo…',cancel:'Vale, cancelado.',
+    title:'¿Cómo llamo al evento?',when:'¿Cuándo es? Por ejemplo “mañana a las 15:00” o “el viernes a las 18:00”.',
+    time:(t,d)=>`¿A qué hora es “${t}” el ${d}? Di una hora como las 15:00, o “todo el día”.`,
+    clash:x=>`Ojo: coincide con “${x}”.`,nocal:'No encuentro un calendario donde pueda añadir. Pulsa Refresh e inténtalo otra vez.',
+    rolled:'Esa hora ya pasó hoy, así que usé mañana.',ampm:'He supuesto a. m. o p. m. Pulsa Deshacer si no es correcto.',deftime:'No dijiste hora, así que usé una habitual.'}
+};
+async function chatAdd(raw){
+  let t=raw.trim();
+  if(chatPend&&/^(cancel|never ?mind|forget it|no|stop|cancela|cancelar|olvidalo|olvídalo|vale no)\b/i.test(t)){const L=CL[isEs(chatPend)?'es':'en'];chatPend='';cadd('user',t);return void cadd('bot',L.cancel)}
+  cadd('user',t);
+  const full=chatPend?chatPend+' '+t:t;
+  // a calendar named in the sentence: “in my Work calendar”
+  const cals=addCals();let cal=cals.find(c=>c.primary)||cals[0],txt=full;
+  for(const re of[/\b(?:en|a)\s+(?:mi\s+|el\s+)?(?:calendario|agenda)\s+(?:de\s+)?([^,.]+?)\s*$/i,/\b(?:in|on|to|into|en|a)\s+(?:my\s+|mi\s+|el\s+)?([^,.]{1,30}?)\s+(?:calendar|calendario|agenda)\b/i]){
+    const cm=re.exec(full);if(!cm)continue;
+    const want=cm[1].toLowerCase().replace(/^google\s*/,'').trim(),f=want&&cals.find(c=>c.name.toLowerCase().includes(want)||want.includes(c.name.toLowerCase()));
+    if(f){cal=f;txt=full.replace(cm[0],' ');break}
+  }
+  const L=CL[isEs(full)?'es':'en'],p=parseAdd(txt);
+  if(p.missing){chatPend=full;
+    if(p.missing==='title')return void cadd('bot',L.title);
+    if(p.missing==='when')return void cadd('bot',L.when);
+    return void cadd('bot',L.time(p.title,short(p.date)));
+  }
+  chatPend='';
+  if(!cal)return void cadd('bot',L.nocal);
+  chatBusy=true;const bub=cadd('bot',L.adding);
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;let ev;
+    if(demo)ev={cal,allDay:p.allDay,s:p.s,e:p.e,title:p.title,loc:'',desc:'',att:[],video:'',link:'',free:false,gid:'demo-'+Date.now()};
+    else{
+      const body={summary:p.title,...(p.allDay?{start:{date:ymd(p.s)},end:{date:ymd(p.e)}}:{start:{dateTime:p.s.toISOString(),timeZone:tz},end:{dateTime:p.e.toISOString(),timeZone:tz}})};
+      const j=await gwrite('calendars/'+encodeURIComponent(cal.id)+'/events','POST',body);
+      ev=parse(j,cal);ev.gid=j.id;
+    }
+    const clash=p.allDay?null:data.events.find(x=>!x.allDay&&!x.free&&!hidden.has(x.cal.id)&&x.s<ev.e&&x.e>ev.s);
+    putEvent(ev);const rec=lastMade={id:ev.gid,cal:ev.cal.id,demo};$('#undo').hidden=false;render();
+    const when=short(ev.s)+(p.allDay?', '+L.all:', '+time(ev.s)+' '+L.to+' '+time(ev.e));
+    bub.textContent='';
+    const h=document.createElement('div');h.textContent=L.added+' '+ev.title;h.style.fontWeight='600';
+    const w=document.createElement('div');w.textContent=when+' · '+ev.cal.name;
+    bub.append(h,w);
+    for(const a of p.assumed){const d=document.createElement('div');d.textContent=L[a];d.style.opacity='.8';bub.append(d)}
+    if(clash){const d=document.createElement('div');d.textContent=L.clash(clash.title);bub.append(d)}
+    const u=document.createElement('button');u.type='button';u.textContent=L.undo;u.title=L.undo;
+    u.onclick=async()=>{u.disabled=true;if(await undoAdd(rec)){bub.textContent=L.gone+' '+ev.title}else u.disabled=false};
+    bub.append(u);
+    speak(L.added.replace('✓','')+ev.title+', '+when);
+  }catch(e){bub.textContent=e.message}
+  finally{chatBusy=false;clog.scrollTop=clog.scrollHeight}
+}
 function chatSend(t){
   t=t.trim();if(!t||chatBusy)return;
   if(chatKey==='none'){cadd('user',t);return void cadd('bot','Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.')}
   if(/^(suggest|ideas?|inspire me|surprise me)\b/i.test(t)){cadd('user',t);cadd('bot','Here are ideas that fit your free gaps this week.');return void $('#sugbtn').click()}
-  if(/^(add|create|schedule|new event)\b(?!\s+(up|together)\b)/i.test(t)){
-    cadd('user',t);cadd('bot','Opening the add-event form. Check the details, then press '+(demo?'Create event.':'Quick add or Create event.'));
-    return void openAdd(t.replace(/^(add|create|schedule)\s+(an?\s+)?(new\s+)?(event\s+)?/i,'').replace(/^new event\s*/i,''));
-  }
+  if(ADDRE_RAW.test(t)){chatPend='';return void chatAdd(t)}
+  if(chatPend)return void chatAdd(t);
   stopVoice();talk(t,true);
 }
 /* Read aloud: Zenit speaks each reply with the browser's built-in voice (no server, no cost). */
