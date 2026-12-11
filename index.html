@@ -128,6 +128,9 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
 .cat.on .bar{background:#fff4}.cat.on .bar i{background:#fff}
 .sgc{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .sgc small{display:block;color:var(--mute)}
+html:not([lang=es]) [data-l=es],html[lang=es] [data-l=en]{display:none}
+#helpdlg [data-l]>*+*{margin-top:16px}
+#lang a{cursor:pointer}
 </style>
 </head>
 <body>
@@ -135,8 +138,8 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
  <h1><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#8b3ffc"/><g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"><rect x="129" y="146" width="256" height="239" rx="52"/><path d="M129 215H385M191 101v62M321 101v62"/></g><circle cx="314" cy="313" r="30" fill="#ffd23f"/></svg><span>Zenit<small>Instant schedule clarity</small></span></h1><span id="date"></span>
  <a id="clock" href="https://easylandx.github.io/time/" target="_blank" rel="noopener" title="Open the full clock" aria-label="Current time, open the full clock"><i class="d" style="font-style:normal"></i><i class="d" style="font-style:normal"></i><span class="c">:</span><i class="d" style="font-style:normal"></i><i class="d" style="font-style:normal"></i></a>
  <div class="seg" id="lang" role="group" aria-label="Language">
-  <a href="index.html" hreflang="en" lang="en" aria-current="true" aria-label="English" title="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="2.5"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/></svg></a>
-  <a href="es.html" hreflang="es" lang="es" aria-label="Español" title="Español"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#c60b1e"/><rect y="7.5" width="60" height="15" fill="#ffc400"/></svg></a>
+  <a href="#en" hreflang="en" lang="en" aria-current="true" aria-label="English" title="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="2.5"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/></svg></a>
+  <a href="#es" hreflang="es" lang="es" aria-label="Español" title="Español"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#c60b1e"/><rect y="7.5" width="60" height="15" fill="#ffc400"/></svg></a>
  </div>
  <input id="q" title="Filter every view by title, place, notes or attendee" type="search" placeholder="Search events" aria-label="Search events">
  <button id="helpbtn" data-help="1" title="Help: what Zenit does and why it is so handy" aria-label="Help">?</button>
@@ -179,7 +182,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
 <dialog id="detail"></dialog>
 <dialog id="helpdlg" aria-label="Help">
  <button title="Close this window" onclick="this.closest('dialog').close()">Close</button>
- <h2>✨ Welcome to Zenit</h2>
+ <div data-l="en"><h2>✨ Welcome to Zenit</h2>
  <p>Zenit turns your Google Calendar into one colorful, friendly screen. Today, this week, this month and the whole year, all at a glance, plus a chat assistant that answers in plain words.</p>
  <div><h3>What you can do</h3><ul>
   <li><b>Connect Google Calendar</b>: read-only sign-in by default. Zenit only asks for permission to add events if you tap Add event and approve it.</li>
@@ -199,7 +202,28 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
   <li>Private by design: no server stores your events, only a short text digest goes to the chat, never your Google token.</li>
   <li>Works on phone, tablet and desktop, and installs like a native app.</li>
   <li>Sharing availability takes two taps instead of ten messages.</li></ul></div>
- <small>Tip: hover over any button to see what it does.</small>
+ <small>Tip: hover over any button to see what it does.</small></div>
+ <div data-l="es"><h2>✨ Te damos la bienvenida a Zenit</h2>
+ <p>Zenit convierte tu Google Calendar en una pantalla colorida y amable. Hoy, esta semana, este mes y todo el año de un vistazo, además de un asistente de chat que responde con palabras sencillas.</p>
+ <div><h3>Qué puedes hacer</h3><ul>
+  <li><b>Conectar Google Calendar</b>: inicio de sesión de solo lectura por defecto. Zenit solo pide permiso para añadir eventos si pulsas Añadir evento y lo aceptas.</li>
+  <li><b>Ideas</b>: muestra qué categorías (salud, amigos, aprendizaje, familia…) le faltan a tu semana y sugiere eventos en tus huecos libres. Pulsa Añadir para revisar uno. En el chat, escribe “ideas”.</li>
+  <li><b>Añadir evento</b>: crea un evento en tu Google Calendar real (o, en modo demo, solo aquí). Escribe una frase como “Comida con Ana el martes a las 14:00”. En el chat escribe “dentista viernes 17:00” (la palabra “añade” es opcional, también funciona en inglés) y Zenit lo crea al instante, sin formulario. Deshacer elimina lo que acabas de añadir.</li>
+  <li><b>Hoy / Mañana / Esta semana / Este mes</b>: cuatro columnas en vivo con una línea de “Ahora”, cuenta atrás hasta tu próximo evento y acceso con un toque a la videollamada.</li>
+  <li><b>Etiquetas de calendario</b>: pulsa una etiqueta de color para ocultar o mostrar un calendario entero.</li>
+  <li><b>Búsqueda y resaltado de palabras</b>: filtra eventos, o resalta una palabra y atenúa el resto.</li>
+  <li><b>Vista anual</b>: los 12 meses con los días coloreados. Pulsa un día para ver sus eventos.</li>
+  <li><b>Tiempo libre</b>: encuentra huecos de 30 minutos o más en los próximos 7 días y los envía por WhatsApp o los copia.</li>
+  <li><b>Chat de Zenit</b>: pregunta “¿Qué tengo hoy?” o “¿Cuándo estoy libre?”. Puede leer las respuestas en voz alta (Voz activada/desactivada).</li>
+  <li><b>Modo demo</b>: prueba todo con eventos de ejemplo, sin iniciar sesión.</li>
+  <li><b>Oscuro / Claro</b>, <b>Instalar</b> como app, <b>Actualizar</b>, <b>Ajustes</b> y <b>Solicitar acceso</b> para el acceso anticipado.</li></ul></div>
+ <div class="why"><h3>Por qué Zenit es tan cómodo</h3><ul>
+  <li>Todo lo importante en una sola pantalla, sin navegar por meses y semanas.</li>
+  <li>Tu calendario se guarda en tu navegador, así que aparece al instante incluso tras recargar.</li>
+  <li>Privado por diseño: ningún servidor guarda tus eventos; al chat solo va un breve resumen de texto, nunca tu token de Google.</li>
+  <li>Funciona en móvil, tableta y ordenador, y se instala como una app nativa.</li>
+  <li>Compartir tu disponibilidad lleva dos toques en lugar de diez mensajes.</li></ul></div>
+ <small>Consejo: pasa el ratón por cualquier botón para ver qué hace.</small></div>
 </dialog>
 <dialog id="ask" aria-label="Request access">
  <h2>Request access</h2>
@@ -273,9 +297,115 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 let token=null,demo=false,real={cals:[],events:[]},data=real,word='',shown=[],loadId=0;
 let hidden=new Set;try{hidden=new Set(JSON.parse(store.get('hidden')||'[]'))}catch{}
 
+const ES={
+"Instant schedule clarity":"Claridad al instante",
+"Open the full clock":"Abrir el reloj completo","Current time, open the full clock":"Hora actual, abrir el reloj completo",
+"Language":"Idioma",
+"Filter every view by title, place, notes or attendee":"Filtra todas las vistas por título, lugar, notas o asistente","Search events":"Buscar eventos",
+"Help: what Zenit does and why it is so handy":"Ayuda: qué hace Zenit y por qué es tan práctico","Help":"Ayuda",
+"Invite a friend to use Zenit on WhatsApp":"Invita a un amigo a usar Zenit por WhatsApp","Share Zenit on WhatsApp":"Compartir Zenit por WhatsApp",
+"Refresh":"Actualizar","Reload your latest events from Google Calendar":"Recarga tus últimos eventos de Google Calendar",
+"Demo Mode":"Modo demo","Try Zenit with sample events, no sign-in needed":"Prueba Zenit con eventos de ejemplo, sin iniciar sesión",
+"Dark":"Oscuro","Light":"Claro","Switch between light and dark mode":"Cambiar entre modo claro y oscuro",
+"Free time":"Tiempo libre","Find free gaps in the next 7 days and share them":"Encuentra huecos libres en los próximos 7 días y compártelos",
+"Install":"Instalar","Add Zenit to your home screen like a real app":"Añade Zenit a tu pantalla de inicio como una app",
+"Year view":"Vista anual","See all 12 months at once, colored by calendar":"Ve los 12 meses a la vez, coloreados por calendario",
+"Settings":"Ajustes","Settings: Google Client ID and saved data":"Ajustes: ID de cliente de Google y datos guardados",
+"Request access":"Solicitar acceso","Ask for early access with your Google email":"Pide acceso anticipado con tu correo de Google",
+"Get event ideas for the categories your week is missing":"Recibe ideas de eventos para las categorías que le faltan a tu semana",
+"+ Add event":"+ Añadir evento","Add an event to your calendar. Zenit asks for permission the first time":"Añade un evento a tu calendario. Zenit pide permiso la primera vez",
+"Connect Google Calendar":"Conectar Google Calendar","Disconnect":"Desconectar","Sign in with Google (read-only by default). Click again to disconnect":"Inicia sesión con Google (solo lectura por defecto). Pulsa de nuevo para desconectar","Sign in with Google":"Iniciar sesión con Google",
+"Chat with Zenit":"Chat con Zenit","your calendar assistant":"tu asistente de calendario",
+"🔊 Voice on":"🔊 Voz activada","🔇 Voice off":"🔇 Voz desactivada","Turn Zenit's spoken replies on or off":"Activa o desactiva las respuestas habladas de Zenit",
+"Today":"Hoy","Ask Zenit about today":"Pregunta a Zenit por hoy","This week":"Esta semana","Ask Zenit about your week":"Pregunta a Zenit por tu semana",
+"This month":"Este mes","Ask Zenit about this month":"Pregunta a Zenit por este mes","This year":"Este año","Ask Zenit for a year overview":"Pide a Zenit un resumen del año","Ask Zenit when you are free":"Pregunta a Zenit cuándo estás libre",
+"What do I have today?":"¿Qué tengo hoy?","What does my week look like?":"¿Cómo es mi semana?","What is coming up this month?":"¿Qué tengo próximamente este mes?","Give me an overview of my year.":"Dame un resumen de mi año.","When am I free this week?":"¿Cuándo estoy libre esta semana?",
+"Type a question about your calendar and press Enter":"Escribe una pregunta sobre tu calendario y pulsa Intro",
+"Ask Zenit, or type “lunch with Ana tomorrow 2pm”":"Pregunta a Zenit, o escribe “comida con Ana mañana a las 14:00”",
+"Message Zenit":"Mensaje a Zenit","Send your message to Zenit":"Envía tu mensaje a Zenit","Send":"Enviar",
+"Type a word to highlight matching events and dim the rest":"Escribe una palabra para resaltar los eventos que coinciden y atenuar el resto","Highlight a keyword":"Resaltar una palabra",
+"Undo last added event":"Deshacer último evento añadido","Remove the event you just added":"Elimina el evento que acabas de añadir","Undo":"Deshacer",
+"Show today":"Mostrar hoy","Tomorrow":"Mañana","Show tomorrow":"Mostrar mañana","This Week":"Esta semana","Show this week":"Mostrar esta semana","This Month":"Este mes","Show this month":"Mostrar este mes",
+"Close":"Cerrar","Close this window":"Cerrar esta ventana",
+"Free time, next 7 days":"Tiempo libre, próximos 7 días","From":"De","to":"a",
+"Gaps of 30 minutes or more, based on the calendars switched on. All-day events don’t block time. Untick days you don’t want to share.":"Huecos de 30 minutos o más, según los calendarios activados. Los eventos de todo el día no bloquean tiempo. Desmarca los días que no quieras compartir.",
+"Send by WhatsApp":"Enviar por WhatsApp","Open WhatsApp with your free slots ready to send":"Abre WhatsApp con tus huecos libres listos para enviar","Copy":"Copiar","Copy your free slots as text":"Copia tus huecos libres como texto",
+"Install Zenit":"Instalar Zenit","iPhone: open this page in Safari, tap Share, then “Add to Home Screen”. Android or desktop Chrome: open the browser menu, then choose “Install app” or “Add to Home screen”.":"iPhone: abre esta página en Safari, pulsa Compartir y luego “Añadir a pantalla de inicio”. Android o Chrome de escritorio: abre el menú del navegador y elige “Instalar app” o “Añadir a pantalla de inicio”.",
+"Zenit is in early access. Enter the Google account email that has your calendar and you will be added soon. Then press Connect Google Calendar.":"Zenit está en acceso anticipado. Escribe el correo de la cuenta de Google que tiene tu calendario y te añadiremos pronto. Después pulsa Conectar Google Calendar.",
+"When Google shows “hasn’t verified this app”, tap Advanced, then Go to Zenit.":"Cuando Google muestre “Google no ha verificado esta aplicación”, pulsa Configuración avanzada y luego Ir a Zenit.",
+"Google account email":"Correo de la cuenta de Google","Note (optional)":"Nota (opcional)","Note":"Nota","Only used to give you access to Zenit.":"Solo se usa para darte acceso a Zenit.","Send request":"Enviar solicitud","Send your access request":"Envía tu solicitud de acceso",
+"Connect your calendar first":"Primero conecta tu calendario","Connect your calendar":"Conecta tu calendario","To add events or get ideas, connect Google Calendar, or try Demo Mode with sample events.":"Para añadir eventos o recibir ideas, conecta Google Calendar o prueba el modo demo con eventos de ejemplo.","Try Zenit with sample events":"Prueba Zenit con eventos de ejemplo",
+"✨ Ideas for your week":"✨ Ideas para tu semana","Event ideas":"Ideas de eventos",
+"Zenit checks what your next 7 days are missing and fits ideas into your free gaps. Choose categories, then tap Add to review an idea before it is created.":"Zenit comprueba qué les falta a tus próximos 7 días y encaja ideas en tus huecos libres. Elige categorías y pulsa Añadir para revisar una idea antes de crearla.",
+"Pick what is missing":"Elegir lo que falta","Select the categories your week has least of":"Selecciona las categorías que menos tiene tu semana","🎲 Shuffle ideas":"🎲 Mezclar ideas","Show different ideas and times":"Muestra otras ideas y horarios",
+"Add event":"Añadir evento","Quick add":"Añadir rápido","Quick add in plain words":"Añadir rápido con palabras sencillas","Lunch with Ana Tuesday 2pm":"Comida con Ana el martes a las 14:00","Let Google read the sentence and create the event":"Deja que Google lea la frase y cree el evento","Or fill in the details below.":"O rellena los detalles abajo.",
+"Title":"Título","What is it?":"¿Qué es?","Calendar":"Calendario","Which calendar to add the event to":"A qué calendario añadir el evento","Date":"Fecha","All day":"Todo el día","Place (optional)":"Lugar (opcional)","Notes (optional)":"Notas (opcional)","Add a Google Meet link":"Añadir un enlace de Google Meet","Create event":"Crear evento","Create the event":"Crea el evento",
+"Google OAuth Client ID":"ID de cliente OAuth de Google","Saved only in this browser. Leave empty to use the default.":"Se guarda solo en este navegador. Déjalo vacío para usar el predeterminado.",
+"Your calendar is also saved in this browser so it shows after a reload. On a shared device, forget it when you finish.":"Tu calendario también se guarda en este navegador para mostrarse tras recargar. En un dispositivo compartido, olvídalo al terminar.",
+"Forget saved calendar":"Olvidar calendario guardado","Delete the calendar copy saved in this browser":"Borra la copia del calendario guardada en este navegador","Save Client ID":"Guardar ID de cliente","Save your own Google Client ID in this browser":"Guarda tu propio ID de cliente de Google en este navegador",
+"Showing your saved calendar from {0}. Connect to update it.":"Mostrando tu calendario guardado del {0}. Conecta para actualizarlo.",
+"Session expired. Connect again.":"La sesión ha caducado. Vuelve a conectar.","Google Calendar request failed.":"Ha fallado la solicitud a Google Calendar.",
+"(No title)":"(Sin título)","Loading your calendars…":"Cargando tus calendarios…","Could not load: {0}. Press Refresh to retry.":"No se pudo cargar: {0}. Pulsa Actualizar para reintentar.",
+"Your browser would not save the calendar (storage full or blocked).":"Tu navegador no pudo guardar el calendario (almacenamiento lleno o bloqueado).",
+"Personal":"Personal","Work":"Trabajo","Holidays":"Festivos","Sample event for previewing the layout.":"Evento de ejemplo para ver el diseño.",
+"Morning run":"Correr por la mañana","Retiro Park":"Parque del Retiro","Team standup":"Reunión diaria del equipo","Design review":"Revisión de diseño","Room 2":"Sala 2","Lunch with Sara":"Comida con Sara","Client call":"Llamada con cliente","Family brunch":"Brunch familiar","Home":"Casa","Yoga class":"Clase de yoga","Studio":"Estudio","Planning workshop":"Taller de planificación","HQ":"Oficina central","Budget call":"Llamada de presupuesto","Dentist appointment":"Cita con el dentista","Project review":"Revisión del proyecto","Quarterly planning":"Planificación trimestral","Christmas Eve":"Nochebuena","Christmas Day":"Navidad","New Year’s Eve":"Nochevieja","Dinner with friends":"Cena con amigos",
+"Book club":"Club de lectura","Monthly review":"Revisión mensual","Planning day":"Día de planificación","Day off":"Día libre","Sample event.":"Evento de ejemplo.",
+"📹 Video":"📹 Vídeo","Connect Google Calendar or try Demo Mode.":"Conecta Google Calendar o prueba el modo demo.",
+"Show the calendar {0}":"Mostrar el calendario {0}","Hide the calendar {0}":"Ocultar el calendario {0}",
+"Nothing scheduled today.":"Nada programado para hoy.","Nothing scheduled tomorrow.":"Nada programado para mañana.","Nothing else this week.":"Nada más esta semana.","Nothing left this month.":"Nada más este mes.",
+"Now":"Ahora","{0} event":"{0} evento","{0} events":"{0} eventos","Week of {0}":"Semana del {0}",
+"scheduled today":"programado hoy","busiest day left this week":"día con más carga que queda esta semana","events left this month":"eventos que quedan este mes","None":"Ninguno",
+"Highlight events containing {0}":"Resaltar eventos que contienen {0}",
+"Good morning ☀️":"Buenos días ☀️","Good afternoon 🌼":"Buenas tardes 🌼","Good evening 🌙":"Buenas noches 🌙",
+"all day":"todo el día","Join video call":"Unirse a la videollamada","Attendees":"Asistentes","No description.":"Sin descripción.","Open in Google Calendar":"Abrir en Google Calendar","Sample events have no Google Calendar link.":"Los eventos de ejemplo no tienen enlace a Google Calendar.",
+"Showing sample events.":"Mostrando eventos de ejemplo.",
+"Google sign-in has not loaded. Check your connection or content blocker, then try again.":"El inicio de sesión de Google no se ha cargado. Revisa tu conexión o el bloqueador de contenido e inténtalo de nuevo.",
+"Calendar access was not granted. Connect again and allow it.":"No se concedió acceso al calendario. Vuelve a conectar y acéptalo.",
+"Allow pop-ups for this site, then connect again.":"Permite las ventanas emergentes de este sitio y vuelve a conectar.","Sign-in was not completed.":"No se completó el inicio de sesión.",
+"Connect first to refresh.":"Conecta primero para actualizar.","Client ID saved.":"ID de cliente guardado.","Saved calendar deleted from this browser.":"Calendario guardado eliminado de este navegador.",
+"Loading {0}…":"Cargando {0}…","Some calendars could not load. Press Refresh.":"No se pudieron cargar algunos calendarios. Pulsa Actualizar.","Connect or try Demo Mode.":"Conecta o prueba el modo demo.","Connect to see {0}.":"Conecta para ver {0}.",
+"Previous year":"Año anterior","Next year":"Año siguiente","Pick a day to see its events.":"Elige un día para ver sus eventos.","Nothing scheduled.":"Nada programado.",
+"Now: {0} · {1} left":"Ahora: {0} · quedan {1}","{0} in {1}":"{0} en {1}","{0} in {1} day":"{0} en {1} día","{0} in {1} days":"{0} en {1} días","Join":"Unirse",
+"Connect Google Calendar or try Demo Mode first.":"Primero conecta Google Calendar o prueba el modo demo.","No free gaps in these hours.":"No hay huecos libres en este horario.",
+"I’m free:":"Estoy libre:","Nothing selected.":"Nada seleccionado.","Copied.":"Copiado.","Could not copy.":"No se pudo copiar.",
+"Hi! I use Zenit to see my whole schedule at a glance: instant schedule clarity for Google Calendar. Try it here: https://easylandx.github.io/cal/":"¡Hola! Uso Zenit para ver toda mi agenda de un vistazo: claridad al instante para Google Calendar. Pruébalo aquí: https://easylandx.github.io/cal/",
+"Enter a valid email.":"Escribe un correo válido.","Requests are not set up yet.":"Las solicitudes aún no están configuradas.","Please wait a moment before sending again.":"Espera un momento antes de volver a enviar.",
+"Request sent. Once you are added, press Connect Google Calendar.":"Solicitud enviada. Cuando te añadamos, pulsa Conectar Google Calendar.","Could not send. Check your connection and try again.":"No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.",
+"No calendar you can add to was found. Press Refresh and try again.":"No se encontró ningún calendario en el que puedas añadir. Pulsa Actualizar e inténtalo de nuevo.",
+"Demo Mode: this stays in Zenit and is never sent to Google.":"Modo demo: esto se queda en Zenit y nunca se envía a Google.","The event will be added to your Google Calendar.":"El evento se añadirá a tu Google Calendar.",
+"First time: Google will ask you to allow adding events. Zenit only adds events you create here, and Undo removes them.":"Primera vez: Google te pedirá permiso para añadir eventos. Zenit solo añade los eventos que creas aquí, y Deshacer los elimina.",
+"Give the event a title.":"Ponle un título al evento.","Choose a date.":"Elige una fecha.","Choose a start and end time.":"Elige una hora de inicio y de fin.","The end must be after the start.":"El fin debe ser posterior al inicio.",
+"Permission to add events was not granted. Try again and allow it.":"No se concedió permiso para añadir eventos. Inténtalo de nuevo y acéptalo.","Allow pop-ups for this site, then try again.":"Permite las ventanas emergentes de este sitio e inténtalo de nuevo.","Permission was not completed.":"No se completó el permiso.",
+"Zenit does not have permission to add events yet. Press the button again and allow it.":"Zenit aún no tiene permiso para añadir eventos. Vuelve a pulsar el botón y acéptalo.",
+"Choose a calendar.":"Elige un calendario.","Type something like “Lunch with Ana Tuesday 2pm”.":"Escribe algo como “Comida con Ana el martes a las 14:00”.","Event removed.":"Evento eliminado.",
+"Added ✓":"Añadido ✓","Demo event: it stays in Zenit only.":"Evento de demo: se queda solo en Zenit.","Remove this event again":"Quita este evento otra vez","Add another":"Añadir otro","Add another event":"Añadir otro evento","Get more event ideas":"Recibe más ideas de eventos",
+"Add":"Añadir","Review and add this event":"Revisa y añade este evento","Remove {0} ideas":"Quitar ideas de {0}","Add {0} ideas":"Añadir ideas de {0}","{0} this week":"{0} esta semana","nothing yet":"nada todavía",
+"Pick a category above. If nothing shows, there is no free gap that fits this week.":"Elige una categoría arriba. Si no aparece nada, no hay ningún hueco libre que encaje esta semana.",
+"Health & fitness":"Salud y deporte","Friends & social":"Amigos y vida social","Learning":"Aprendizaje","Family & home":"Familia y hogar","Fun & hobbies":"Diversión y aficiones","Work & focus":"Trabajo y concentración","Self-care":"Cuidado personal","Errands & chores":"Recados y tareas",
+"Easy run":"Carrera suave","Yoga session":"Sesión de yoga","Walk in the park":"Paseo por el parque","Gym workout":"Entrenamiento en el gimnasio","Swim":"Nadar","Stretch break":"Pausa para estirar",
+"Coffee with a friend":"Café con un amigo","Meal with friends":"Comida con amigos","Call an old friend":"Llamar a un viejo amigo","Board-game night":"Noche de juegos de mesa","Catch-up over a meal":"Ponerse al día comiendo",
+"Read 30 pages":"Leer 30 páginas","Language practice":"Práctica de idiomas","Online course lesson":"Lección de curso online","Try a new recipe":"Probar una receta nueva","Watch a documentary":"Ver un documental",
+"Family meal":"Comida familiar","Call the family":"Llamar a la familia","Family walk":"Paseo en familia","Family movie time":"Cine en familia","Plan the weekend together":"Planear el fin de semana juntos",
+"Visit a museum":"Visitar un museo","Photo walk":"Paseo fotográfico","Play music":"Tocar música","Cinema":"Cine","Draw or paint":"Dibujar o pintar",
+"Deep work block":"Bloque de trabajo profundo","Weekly review":"Revisión semanal","Plan next week":"Planear la próxima semana","Inbox zero":"Bandeja de entrada a cero",
+"Meditation":"Meditación","Quiet reading time":"Rato tranquilo de lectura","Quiet cup of tea":"Té tranquilo","Screen-free hour":"Una hora sin pantallas","Massage":"Masaje",
+"Grocery run":"Hacer la compra","Meal prep":"Preparar comidas","Tidy up":"Ordenar","Laundry":"Colada","Pay bills":"Pagar facturas",
+"Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.":"Hola, soy Zenit 👋 Conecta Google Calendar o prueba el modo demo y repasaré contigo tu día, tu semana, tu mes y tu año.",
+"Hello! Greet me warmly in one short line, then remind me of today’s events and anything important coming up this week. Keep it brief.":"¡Hola! Salúdame con calidez en una sola línea corta y luego recuérdame los eventos de hoy y lo importante de esta semana. Sé breve. Responde en español.",
+"I could not reach my brain just now. Please try again in a moment.":"No he podido conectar con mi cerebro ahora mismo. Inténtalo de nuevo en un momento.",
+"Here are ideas that fit your free gaps this week.":"Aquí tienes ideas que encajan en tus huecos libres de esta semana.",
+"Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.":"Primero conecta Google Calendar o activa el modo demo y luego pregúntame lo que quieras sobre tus eventos."
+};
+let LANG=store.get('lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en');
+if(LANG!=='es')LANG='en';
+const LOC=()=>LANG==='es'?'es-ES':'en-US';
+const tr=(s,...a)=>{let v=(LANG==='es'&&ES[s])||s;a.forEach((x,i)=>{v=v.split('{'+i+'}').join(x)});return v};
+const nev=n=>tr(n===1?'{0} event':'{0} events',n);
+
+
 const day=(d,n=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const monday=d=>day(d,-((d.getDay()+6)%7));
-const fmt=(d,o)=>d.toLocaleDateString('en-US',o);
+const fmt=(d,o)=>d.toLocaleDateString(LOC(),o);
 const short=d=>fmt(d,{weekday:'short',month:'short',day:'numeric'});
 const time=d=>d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const dur=ms=>{const m=Math.round(ms/6e4),h=Math.floor(m/60);return h?h+'h'+(m%60?' '+m%60+'m':''):m+'m'};
@@ -307,7 +437,7 @@ function restoreCal(){
   }catch{forgetCal()}
 }
 const savedWhen=()=>short(new Date(savedAt))+', '+time(new Date(savedAt));
-const savedNote=()=>!token&&savedAt?'Showing your saved calendar from '+savedWhen()+'. Connect to update it.':'';
+const savedNote=()=>!token&&savedAt?tr('Showing your saved calendar from {0}. Connect to update it.',savedWhen()):'';
 function clearReal(){loadId++;forgetCal();real={cals:[],events:[]};yc={};cy={y:0,at:0,events:[]};pick=null;yerr='';setDemo(false)}
 
 async function api(path,params){
@@ -315,7 +445,7 @@ async function api(path,params){
   do{
     const r=await fetch(API+path+'?'+new URLSearchParams({...params,...(page&&{pageToken:page})}),{headers:{Authorization:'Bearer '+token}});
     const j=await r.json();
-    if(!r.ok){if(r.status===401){token=null;status()}throw Error(r.status===401?'Session expired. Connect again.':j.error?.message||'Google Calendar request failed.')}
+    if(!r.ok){if(r.status===401){token=null;status()}throw Error(r.status===401?tr('Session expired. Connect again.'):j.error?.message||tr('Google Calendar request failed.'))}
     items.push(...(j.items||[]));page=j.nextPageToken;
   }while(page);
   return items;
@@ -323,11 +453,11 @@ async function api(path,params){
 function parse(v,cal){
   const allDay=!!v.start.date,at=x=>new Date(x.date?x.date+'T00:00':x.dateTime);
   const video=v.hangoutLink||v.conferenceData?.entryPoints?.find(p=>p.entryPointType==='video')?.uri||(v.location||'').match(/https:\/\/\S*(zoom|teams|meet|webex)\S*/i)?.[0];
-  return{cal,allDay,free:v.transparency==='transparent',s:at(v.start),e:at(v.end),title:v.summary||'(No title)',loc:v.location||'',desc:plain(v.description),att:(v.attendees||[]).map(a=>a.displayName||a.email),video:url(video),link:url(v.htmlLink)};
+  return{cal,allDay,free:v.transparency==='transparent',s:at(v.start),e:at(v.end),title:v.summary||tr('(No title)'),loc:v.location||'',desc:plain(v.description),att:(v.attendees||[]).map(a=>a.displayName||a.email),video:url(video),link:url(v.htmlLink)};
 }
 async function load(){
   if(!token)return;
-  const id=++loadId,now=new Date;say('Loading your calendars…');
+  const id=++loadId,now=new Date;say(tr('Loading your calendars…'));
   // The whole year, so the saved copy covers it; extended a week into January at year end.
   const y=now.getFullYear(),end=new Date(Math.max(new Date(y+1,0,1),day(now,7)));
   try{
@@ -342,13 +472,13 @@ async function load(){
     for(const c of failed)events.push(...real.events.filter(e=>e.cal.id===c.id).map(e=>({...e,cal:c})));
     real={cals,events};yc={[y]:events};cy={y,at:Date.now(),events};if(!demo)data=real;
     const kept=saveCal();
-    say(bad.length?'Could not load: '+bad.join(', ')+'. Press Refresh to retry.':kept?'':'Your browser would not save the calendar (storage full or blocked).');render();
+    say(bad.length?tr('Could not load: {0}. Press Refresh to retry.',bad.join(', ')):kept?'':tr('Your browser would not save the calendar (storage full or blocked).'));render();
   }catch(e){say(e.message)}
 }
 function sample(){
-  const C=[['Personal','#2f7d5b'],['Work','#2563c9'],['Holidays','#c2410c']].map(([name,color])=>({id:'demo-'+name,name,color}));
+  const C=[['Personal','#2f7d5b'],['Work','#2563c9'],['Holidays','#c2410c']].map(([name,color])=>({id:'demo-'+name,name:tr(name),color}));
   const t=day(new Date),h=new Date().getHours();
-  const ev=(c,d,from,mins,title,loc='',video='')=>{const s=day(t,d);s.setMinutes(from*60);return{cal:C[c],s,e:new Date(+s+mins*6e4),allDay:mins>=1440,title,loc,video,desc:'Sample event for previewing the layout.',att:c===1?['Ana López','Marc Weber']:[],link:''}};
+  const ev=(c,d,from,mins,title,loc='',video='')=>{const s=day(t,d);s.setMinutes(from*60);return{cal:C[c],s,e:new Date(+s+mins*6e4),allDay:mins>=1440,title:tr(title),loc:tr(loc),video,desc:tr('Sample event for previewing the layout.'),att:c===1?['Ana López','Marc Weber']:[],link:''}};
   return{cals:C,events:[
     ev(0,0,7.5,45,'Morning run','Retiro Park'),ev(1,0,9.5,30,'Team standup','','https://meet.google.com/'),
     ev(1,0,h,60,'Design review','Room 2'),ev(0,0,Math.min(h+2,22),60,'Lunch with Sara','Café Central'),
@@ -361,11 +491,11 @@ function sample(){
 function row(e,when,cls=''){
   const i=shown.push(e)-1,hay=(e.title+' '+e.loc+' '+e.desc).toLowerCase();
   if(word)cls+=hay.includes(word)?' hit':' dim';
-  const meta=[e.allDay?'All day':dur(e.e-e.s),e.video?'📹 Video':'',e.loc&&!e.loc.startsWith('http')?'📍 '+esc(e.loc):''].filter(Boolean).join(' · ');
+  const meta=[e.allDay?tr('All day'):dur(e.e-e.s),e.video?tr('📹 Video'):'',e.loc&&!e.loc.startsWith('http')?'📍 '+esc(e.loc):''].filter(Boolean).join(' · ');
   return`<button class="ev ${cls}" title="Open event details" data-i="${i}" style="--c:${esc(e.cal.color)}"><time>${when}</time><span class="b">${esc(e.title)}<small>${meta}</small></span></button>`;
 }
-const range=e=>e.allDay?'All day':time(e.s)+'<br>'+time(e.e);
-const none=t=>`<p class="empty">${data.cals.length?t:'Connect Google Calendar or try Demo Mode.'}</p>`;
+const range=e=>e.allDay?tr('All day'):time(e.s)+'<br>'+time(e.e);
+const none=t=>`<p class="empty">${data.cals.length?t:tr('Connect Google Calendar or try Demo Mode.')}</p>`;
 function busy(list,a,b){ // merged timed hours, so overlaps count once
   let total=0,last=a;
   for(const e of list)if(!e.allDay){const s=Math.max(e.s,last),f=Math.min(e.e,b);if(f>s){total+=f-s;last=f}}
@@ -374,81 +504,81 @@ function busy(list,a,b){ // merged timed hours, so overlaps count once
 function render(){
   const now=new Date,t0=day(now),t1=day(now,1),wEnd=day(monday(now),7),mEnd=new Date(now.getFullYear(),now.getMonth()+1,1),q=$('#q').value.trim().toLowerCase();
   shown=[];$('#date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-  $('#pills').innerHTML=data.cals.map((c,i)=>`<button class="pill ${hidden.has(c.id)?'off':''}" title="${hidden.has(c.id)?'Show':'Hide'} the calendar ${esc(c.name)}" data-c="${i}" aria-pressed="${!hidden.has(c.id)}" style="--c:${esc(c.color)}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
+  $('#pills').innerHTML=data.cals.map((c,i)=>`<button class="pill ${hidden.has(c.id)?'off':''}" title="${esc(tr(hidden.has(c.id)?'Show the calendar {0}':'Hide the calendar {0}',c.name))}" data-c="${i}" aria-pressed="${!hidden.has(c.id)}" style="--c:${esc(c.color)}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
   const all=data.events.filter(e=>!hidden.has(e.cal.id)&&(!q||[e.title,e.loc,e.desc,...e.att].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.s-b.s);
 
   const today=all.filter(e=>on(e,t0,t1)),focus=today.find(e=>!e.allDay&&e.e>now);
-  let html='',marked=false;const mark=`<div class="now">Now ${time(now)}</div>`;
+  let html='',marked=false;const mark=`<div class="now">${tr('Now')} ${time(now)}</div>`;
   for(const e of today){
     if(!marked&&!e.allDay&&e.s>now){html+=mark;marked=true}
     html+=row(e,range(e),(!e.allDay&&e.e<=now?'past':'')+(e===focus?' focus':''));
   }
   if(!marked)html+=mark;
   const col=document.querySelectorAll('section');
-  col[0].innerHTML='<h2>Today</h2>'+html+(today.length?'':none('Nothing scheduled today.'));
+  col[0].innerHTML='<h2>'+tr('Today')+'</h2>'+html+(today.length?'':none(tr('Nothing scheduled today.')));
 
   const tmr=all.filter(e=>on(e,t1,day(t1,1)));let th='';
   for(const e of tmr)th+=row(e,range(e));
-  col[1].innerHTML='<h2>Tomorrow</h2>'+th+(tmr.length?'':none('Nothing scheduled tomorrow.'));
+  col[1].innerHTML='<h2>'+tr('Tomorrow')+'</h2>'+th+(tmr.length?'':none(tr('Nothing scheduled tomorrow.')));
 
   let week='',best=null;
   for(let d=t0;d<wEnd;d=day(d,1)){
     const list=all.filter(e=>on(e,d,day(d,1))),h=busy(list,d,day(d,1));
     if(list.length&&(!best||h>best.h||(h===best.h&&list.length>best.n)))best={d,h,n:list.length};
-    if(d>t1&&list.length)week+=`<h3><span>${short(d)}</span><span>${list.length} event${list.length>1?'s':''}</span></h3>`+list.map(e=>row(e,range(e))).join('');
+    if(d>t1&&list.length)week+=`<h3><span>${short(d)}</span><span>${nev(list.length)}</span></h3>`+list.map(e=>row(e,range(e))).join('');
   }
-  col[2].innerHTML='<h2>This Week</h2>'+(week||none('Nothing else this week.'));
+  col[2].innerHTML='<h2>'+tr('This Week')+'</h2>'+(week||none(tr('Nothing else this week.')));
 
   const month=all.filter(e=>e.e>now&&e.s<mEnd);let out='',group=0;
   for(const e of month){
     const d=e.s<t0?t0:e.s,w=+monday(d);
-    if(w!==group){group=w;out+=`<h3>Week of ${fmt(monday(d),{month:'short',day:'numeric'})}</h3>`}
+    if(w!==group){group=w;out+=`<h3>${esc(tr('Week of {0}',fmt(monday(d),{month:'short',day:'numeric'})))}</h3>`}
     out+=row(e,fmt(d,{weekday:'short'})+' '+d.getDate()+(e.allDay?'':'<br>'+time(e.s)));
   }
-  col[3].innerHTML='<h2>This Month</h2>'+(out||none('Nothing left this month.'));
+  col[3].innerHTML='<h2>'+tr('This Month')+'</h2>'+(out||none(tr('Nothing left this month.')));
 
-  $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>scheduled today</span><span><b>${best?fmt(best.d,{weekday:'long'}):'None'}</b>busiest day left this week</span><span><b>${month.length}</b>events left this month</span>`;
+  $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>${tr('scheduled today')}</span><span><b>${best?fmt(best.d,{weekday:'long'}):tr('None')}</b>${tr('busiest day left this week')}</span><span><b>${month.length}</b>${tr('events left this month')}</span>`;
 
-  const count={},skip=new Set('with from and the for day your event'.split(' '));
+  const count={},skip=new Set('with from and the for day your event con de del la el los las para una por dia que'.split(' '));
   all.filter(e=>e.e>t0).forEach(e=>new Set(e.title.toLowerCase().match(/\p{L}{3,}/gu)).forEach(w=>skip.has(w)||(count[w]=(count[w]||0)+1)));
-  $('#words').innerHTML=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,6).map(w=>`<button data-w="${esc(w)}" title="Highlight events containing ${esc(w)}" class="${w===word?'on':''}">${esc(w)}</button>`).join('');
+  $('#words').innerHTML=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,6).map(w=>`<button data-w="${esc(w)}" title="${esc(tr('Highlight events containing {0}',w))}" class="${w===word?'on':''}">${esc(w)}</button>`).join('');
   const h=now.getHours(),night=h<7||h>=20;
-  $('#hello').textContent=h<12?'Good morning ☀️':h<20?'Good afternoon 🌼':'Good evening 🌙';
+  $('#hello').textContent=tr(h<12?'Good morning ☀️':h<20?'Good afternoon 🌼':'Good evening 🌙');
   $('#hero').classList.toggle('night',night);$('#orb').setAttribute('fill',night?'#f4f1ff':'#ffd23f');
   nextUp();chatSync();if($('#free').open)drawFree();
   if($('#year').open)drawYear();
 }
 function inspect(e){
-  $('#detail').innerHTML=`<button title="Close this window" onclick="detail.close()">Close</button><h2>${esc(e.title)}</h2>
+  $('#detail').innerHTML=`<button title="${tr('Close this window')}" onclick="detail.close()">${tr('Close')}</button><h2>${esc(e.title)}</h2>
   <div><span class="dot" style="--c:${esc(e.cal.color)}"></span>${esc(e.cal.name)}</div>
-  <div>${short(e.s)}${e.allDay?(day(e.e,-1)>e.s?' to '+short(day(e.e,-1)):', all day'):', '+time(e.s)+' to '+(+day(e.s)!==+day(e.e)?short(e.e)+' ':'')+time(e.e)+' ('+dur(e.e-e.s)+')'}</div>
-  ${e.loc?`<div>📍 ${esc(e.loc)}</div>`:''}${e.video?`<div><a href="${esc(e.video)}" target="_blank" rel="noopener">Join video call</a></div>`:''}
-  ${e.att.length?`<div><b>Attendees</b><br>${e.att.map(esc).join('<br>')}</div>`:''}<p>${esc(e.desc||'No description.')}</p>
-  ${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">Open in Google Calendar</a>`:'<small>Sample events have no Google Calendar link.</small>'}`;
+  <div>${short(e.s)}${e.allDay?(day(e.e,-1)>e.s?' '+tr('to')+' '+short(day(e.e,-1)):', '+tr('all day')):', '+time(e.s)+' '+tr('to')+' '+(+day(e.s)!==+day(e.e)?short(e.e)+' ':'')+time(e.e)+' ('+dur(e.e-e.s)+')'}</div>
+  ${e.loc?`<div>📍 ${esc(e.loc)}</div>`:''}${e.video?`<div><a href="${esc(e.video)}" target="_blank" rel="noopener">${tr('Join video call')}</a></div>`:''}
+  ${e.att.length?`<div><b>${tr('Attendees')}</b><br>${e.att.map(esc).join('<br>')}</div>`:''}<p>${esc(e.desc||tr('No description.'))}</p>
+  ${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${tr('Open in Google Calendar')}</a>`:`<small>${tr('Sample events have no Google Calendar link.')}</small>`}`;
   $('#detail').showModal();
 }
-const status=()=>$('#connect').textContent=token?'Disconnect':'Connect Google Calendar';
-function setDemo(v){demo=v;data=v?sample():real;word='';$('#kw').value='';$('#demo').classList.toggle('on',v);say(v?'Showing sample events.':savedNote());render()}
+const status=()=>$('#connect').textContent=tr(token?'Disconnect':'Connect Google Calendar');
+function setDemo(v){demo=v;data=v?sample():real;word='';$('#kw').value='';$('#demo').classList.toggle('on',v);say(v?tr('Showing sample events.'):savedNote());render()}
 function connect(){
   if(token){google.accounts.oauth2.revoke(token);token=null;canWrite=false;lastMade=null;$('#undo').hidden=true;clearReal();return status()}
-  if(!window.google?.accounts)return say('Google sign-in has not loaded. Check your connection or content blocker, then try again.');
+  if(!window.google?.accounts)return say(tr('Google sign-in has not loaded. Check your connection or content blocker, then try again.'));
   google.accounts.oauth2.initTokenClient({client_id:store.get('cid')||CLIENT_ID,scope:SCOPE,
     callback:r=>{
-      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return say('Calendar access was not granted. Connect again and allow it.');
+      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return say(tr('Calendar access was not granted. Connect again and allow it.'));
       token=r.access_token;canWrite=google.accounts.oauth2.hasGrantedAllScopes(r,WRITE_SCOPE);status();setDemo(false);load();
     },
-    error_callback:e=>say(e.type==='popup_failed_to_open'?'Allow pop-ups for this site, then connect again.':'Sign-in was not completed.')
+    error_callback:e=>say(e.type==='popup_failed_to_open'?tr('Allow pop-ups for this site, then connect again.'):tr('Sign-in was not completed.'))
   }).requestAccessToken();
 }
 $('#connect').onclick=connect;
-$('#refresh').onclick=()=>demo?setDemo(true):token?load():say('Connect first to refresh.');
+$('#refresh').onclick=()=>demo?setDemo(true):token?load():say(tr('Connect first to refresh.'));
 $('#demo').onclick=()=>setDemo(!demo);
-const theme=d=>{document.documentElement.classList.toggle('dark',d);$('#theme').textContent=d?'Light':'Dark'};
+const theme=d=>{document.documentElement.classList.toggle('dark',d);$('#theme').textContent=tr(d?'Light':'Dark')};
 theme(store.get('dark')?store.get('dark')==='1':matchMedia('(prefers-color-scheme:dark)').matches);
 $('#theme').onclick=()=>{const d=!document.documentElement.classList.contains('dark');store.set('dark',d?'1':'0');theme(d)};
 $('#gear').onclick=()=>{$('#cid').value=store.get('cid')||'';$('#settings').showModal()};
-$('#save').onclick=()=>{store.set('cid',$('#cid').value.trim());$('#settings').close();say('Client ID saved.')};
-$('#forget').onclick=()=>{if(token){google.accounts.oauth2.revoke(token);token=null;status()}clearReal();$('#settings').close();say('Saved calendar deleted from this browser.')};
+$('#save').onclick=()=>{store.set('cid',$('#cid').value.trim());$('#settings').close();say(tr('Client ID saved.'))};
+$('#forget').onclick=()=>{if(token){google.accounts.oauth2.revoke(token);token=null;status()}clearReal();$('#settings').close();say(tr('Saved calendar deleted from this browser.'))};
 $('#q').oninput=render;
 $('#kw').oninput=e=>{word=e.target.value.trim().toLowerCase();render()};
 document.addEventListener('click',ev=>{
@@ -473,15 +603,15 @@ function yearEvents(){
   if(demo){ // sample events plus a few repeating ones
     const base=data.events,[a,b,c]=data.cals,extra=[];
     for(let m=0;m<12;m++)[[a,5,'Book club'],[b,12,'Monthly review'],[b,13,'Planning day'],[c,21,'Day off']].forEach(([cal,d,title])=>{
-      const s=new Date(yr,m,d,10);extra.push({cal,title,s,e:new Date(+s+36e5),allDay:false,loc:'',desc:'Sample event.',att:[],video:'',link:''})});
+      const s=new Date(yr,m,d,10);extra.push({cal,title:tr(title),s,e:new Date(+s+36e5),allDay:false,loc:'',desc:tr('Sample event.'),att:[],video:'',link:''})});
     return base.concat(extra);
   }
   if(yc[yr]||!token)return yc[yr]||[];
-  const cache=yc,y=yr,cals=real.cals;cache[y]=[];yerr='Loading '+y+'…';
+  const cache=yc,y=yr,cals=real.cals;cache[y]=[];yerr=tr('Loading {0}…',y);
   Promise.allSettled(cals.map(c=>api('calendars/'+encodeURIComponent(c.id)+'/events',{timeMin:new Date(y,0,1).toISOString(),timeMax:new Date(y+1,0,1).toISOString(),singleEvents:true,orderBy:'startTime',maxResults:2500}))).then(res=>{
     if(cache!==yc)return;
     cache[y]=res.flatMap((r,i)=>r.status==='fulfilled'?r.value.filter(v=>v.status!=='cancelled'&&!v.attendees?.some(a=>a.self&&a.responseStatus==='declined')).map(v=>parse(v,cals[i])):[]);
-    yerr=res.some(r=>r.status==='rejected')?'Some calendars could not load. Press Refresh.':'';
+    yerr=res.some(r=>r.status==='rejected')?tr('Some calendars could not load. Press Refresh.'):'';
     if($('#year').open)render();
   });
   return[];
@@ -497,14 +627,14 @@ function drawYear(){
       const l=map[+d]||[],col=[...new Set(l.map(e=>esc(e.cal.color)))].slice(0,3);
       const bg=col.length>1?`linear-gradient(135deg,${col.join()})`:col[0];
       const dim=word&&!l.some(e=>(e.title+' '+e.loc+' '+e.desc).toLowerCase().includes(word));
-      cells+=`<button data-day="${+d}" title="${short(d)}: ${l.length} event${l.length===1?'':'s'}" class="${l.length?'has':''} ${dim?'dim':''} ${+d===+day(new Date)?'today':''}" style="${bg?'background:'+bg:''}" aria-label="${short(d)}, ${l.length} events">${d.getDate()}</button>`;
+      cells+=`<button data-day="${+d}" title="${short(d)}: ${nev(l.length)}" class="${l.length?'has':''} ${dim?'dim':''} ${+d===+day(new Date)?'today':''}" style="${bg?'background:'+bg:''}" aria-label="${short(d)}, ${nev(l.length)}">${d.getDate()}</button>`;
     }
-    return`<div class="month" style="--h:${(m*30+210)%360}"><b>${icon} ${fmt(first,{month:'long'})}</b><div class="days">${[...'MTWTFSS'].map(x=>`<small>${x}</small>`).join('')}${cells}</div></div>`;
+    return`<div class="month" style="--h:${(m*30+210)%360}"><b>${icon} ${fmt(first,{month:'long'})}</b><div class="days">${[...(LANG==='es'?'LMXJVSD':'MTWTFSS')].map(x=>`<small>${x}</small>`).join('')}${cells}</div></div>`;
   }).join('');
   const list=pick?(map[pick]||[]):[];
   const top=$('#year').scrollTop;
-  $('#year').innerHTML=`<div class="row"><button data-y="-1" title="Previous year" aria-label="Previous year">‹</button><h2>${yr}</h2><button data-y="1" title="Next year" aria-label="Next year">›</button><button title="Close this window" onclick="this.closest('dialog').close()">Close</button><span>${demo?'':esc(token?yerr:!savedAt?'Connect or try Demo Mode.':yc[yr]?savedNote():'Connect to see '+yr+'.')}</span></div>
-  <div>${pick?`<b>${short(new Date(pick))}</b>${list.map(e=>row(e,range(e))).join('')||'<p>Nothing scheduled.</p>'}`:'Pick a day to see its events.'}</div><div id="months">${months}</div>`;
+  $('#year').innerHTML=`<div class="row"><button data-y="-1" title="${tr('Previous year')}" aria-label="${tr('Previous year')}">‹</button><h2>${yr}</h2><button data-y="1" title="${tr('Next year')}" aria-label="${tr('Next year')}">›</button><button title="${tr('Close this window')}" onclick="this.closest('dialog').close()">${tr('Close')}</button><span>${demo?'':esc(token?yerr:!savedAt?tr('Connect or try Demo Mode.'):yc[yr]?savedNote():tr('Connect to see {0}.',yr))}</span></div>
+  <div>${pick?`<b>${short(new Date(pick))}</b>${list.map(e=>row(e,range(e))).join('')||'<p>'+tr('Nothing scheduled.')+'</p>'}`:tr('Pick a day to see its events.')}</div><div id="months">${months}</div>`;
   $('#year').scrollTop=top;
 }
 $('#yearbtn').onclick=()=>{$('#year').showModal();render()};
@@ -518,19 +648,19 @@ function nextUp(){
   const now=new Date,list=data.events.filter(e=>!e.allDay&&e.e>now&&!hidden.has(e.cal.id)).sort((a,b)=>a.s-b.s),e=list[0];
   if(!e)return $('#next').innerHTML='';
   const wait=e.s-now,days=Math.round((day(e.s)-day(now))/864e5);
-  const text=wait<=0?`Now: ${e.title} · ${dur(e.e-now)} left`:`${e.title} ${wait<864e5?'in '+dur(wait):'in '+days+(days>1?' days':' day')}`;
+  const text=wait<=0?tr('Now: {0} · {1} left',e.title,dur(e.e-now)):wait<864e5?tr('{0} in {1}',e.title,dur(wait)):tr(days>1?'{0} in {1} days':'{0} in {1} day',e.title,days);
   // Every other event still to come in the current slot of the day (morning until 12, afternoon until 20, evening until midnight)
   const h=now.getHours(),slotEnd=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h<12?12:h<20?20:24);
   const more=list.slice(1).filter(x=>x.s<slotEnd);
-  $('#next').innerHTML=`<span>⏰ ${esc(text)}</span>`+(e.video?`<a href="${esc(e.video)}" target="_blank" rel="noopener">Join</a>`:'')
-    +more.map(x=>`<span class="more" title="${esc(x.title)}" style="border-left:5px solid ${esc(x.cal.color)}">${time(x.s)} · ${esc(x.title)}</span>`+(x.video?`<a href="${esc(x.video)}" target="_blank" rel="noopener">Join</a>`:'')).join('');
+  $('#next').innerHTML=`<span>⏰ ${esc(text)}</span>`+(e.video?`<a href="${esc(e.video)}" target="_blank" rel="noopener">${tr('Join')}</a>`:'')
+    +more.map(x=>`<span class="more" title="${esc(x.title)}" style="border-left:5px solid ${esc(x.cal.color)}">${time(x.s)} · ${esc(x.title)}</span>`+(x.video?`<a href="${esc(x.video)}" target="_blank" rel="noopener">${tr('Join')}</a>`:'')).join('');
 }
 /* Free time finder */
 const skipDays=new Set;
 let slotLines={};
 function drawFree(){
   const now=new Date,from=$('#from').value,to=$('#to').value;slotLines={};
-  if(!data.cals.length)return $('#slots').innerHTML='<p>Connect Google Calendar or try Demo Mode first.</p>';
+  if(!data.cals.length)return $('#slots').innerHTML='<p>'+tr('Connect Google Calendar or try Demo Mode first.')+'</p>';
   let html='';
   for(let i=0;i<7;i++){
     const d=day(now,i),at=v=>{const x=new Date(d),[h,m]=v.split(':');x.setHours(h,m,0,0);return x};
@@ -545,9 +675,9 @@ function drawFree(){
     slotLines[+d]=short(d)+': '+gaps.join(', ');
     html+=`<label class="slot"><input type="checkbox" value="${+d}" ${skipDays.has(+d)?'':'checked'}><span><b>${short(d)}</b><br>${gaps.join('<br>')}</span></label>`;
   }
-  $('#slots').innerHTML=html||'<p>No free gaps in these hours.</p>';
+  $('#slots').innerHTML=html||'<p>'+tr('No free gaps in these hours.')+'</p>';
 }
-const message=()=>{const l=Object.keys(slotLines).filter(k=>!skipDays.has(+k)).sort().map(k=>slotLines[k]);return l.length?'I’m free:\n'+l.join('\n'):''};
+const message=()=>{const l=Object.keys(slotLines).filter(k=>!skipDays.has(+k)).sort().map(k=>slotLines[k]);return l.length?tr('I’m free:')+'\n'+l.join('\n'):''};
 $('#freebtn').onclick=()=>{$('#copied').textContent='';drawFree();$('#free').showModal()};
 $('#from').onchange=$('#to').onchange=drawFree;
 $('#slots').onchange=e=>skipDays[e.target.checked?'delete':'add'](+e.target.value);
@@ -559,23 +689,23 @@ function waOpen(text){
   location.href='whatsapp://send?text='+q;
   setTimeout(()=>{if(!left&&!document.hidden)location.href='https://wa.me/?text='+q},1600);
 }
-$('#wa').onclick=()=>{const m=message();m?waOpen(m):$('#copied').textContent='Nothing selected.'};
-$('#sharewa').onclick=()=>waOpen('Hi! I use Zenit to see my whole schedule at a glance: instant schedule clarity for Google Calendar. Try it here: https://easylandx.github.io/cal/');
-$('#copy').onclick=async()=>{const m=message();try{if(!m)throw 0;await navigator.clipboard.writeText(m);$('#copied').textContent='Copied.'}catch{$('#copied').textContent=m?'Could not copy.':'Nothing selected.'}};
+$('#wa').onclick=()=>{const m=message();m?waOpen(m):$('#copied').textContent=tr('Nothing selected.')};
+$('#sharewa').onclick=()=>waOpen(tr('Hi! I use Zenit to see my whole schedule at a glance: instant schedule clarity for Google Calendar. Try it here: https://easylandx.github.io/cal/'));
+$('#copy').onclick=async()=>{const m=message();try{if(!m)throw 0;await navigator.clipboard.writeText(m);$('#copied').textContent=tr('Copied.')}catch{$('#copied').textContent=m?tr('Could not copy.'):tr('Nothing selected.')}};
 /* Early-access requests: posts the email to your Google Apps Script web app (see apps-script.gs). */
 const ACCESS_URL='https://script.google.com/macros/s/AKfycbx4xHAbySzakrjs484UaFRSQsWtZKRIT15TLPAnxfb9t59sZx4nxLyDZycr-hNUFfLIFg/exec'; // paste the Apps Script /exec URL here
 $('#askbtn').onclick=()=>{$('#askmsg').textContent='';$('#ask').showModal()};
 $('#askgo').onclick=async()=>{
   const em=$('#askmail').value.trim(),m=$('#askmsg');
   if($('#askhp').value)return;
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return m.textContent='Enter a valid email.';
-  if(!ACCESS_URL)return m.textContent='Requests are not set up yet.';
-  if(Date.now()-(+store.get('askAt')||0)<3e4)return m.textContent='Please wait a moment before sending again.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return m.textContent=tr('Enter a valid email.');
+  if(!ACCESS_URL)return m.textContent=tr('Requests are not set up yet.');
+  if(Date.now()-(+store.get('askAt')||0)<3e4)return m.textContent=tr('Please wait a moment before sending again.');
   try{
     await fetch(ACCESS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({email:em,note:$('#asknote').value.trim().slice(0,200)})});
     store.set('askAt',String(Date.now()));
-    m.textContent='Request sent. Once you are added, press Connect Google Calendar.';$('#askmail').value=$('#asknote').value='';
-  }catch{m.textContent='Could not send. Check your connection and try again.'}
+    m.textContent=tr('Request sent. Once you are added, press Connect Google Calendar.');$('#askmail').value=$('#asknote').value='';
+  }catch{m.textContent=tr('Could not send. Check your connection and try again.')}
 };
 /* Install as an app */
 let prompter=null;
@@ -590,13 +720,13 @@ const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const addCals=()=>demo?data.cals.filter(c=>c.id!=='demo-Holidays'):real.cals.filter(c=>c.role==='owner'||c.role==='writer');
 const aerr=t=>$('#aerr').textContent=t||'';
 function grantWrite(){return new Promise((ok,no)=>{
-  if(!window.google?.accounts)return no(Error('Google sign-in has not loaded. Check your connection or content blocker, then try again.'));
+  if(!window.google?.accounts)return no(Error(tr('Google sign-in has not loaded. Check your connection or content blocker, then try again.')));
   google.accounts.oauth2.initTokenClient({client_id:store.get('cid')||CLIENT_ID,scope:SCOPE+' '+WRITE_SCOPE,
     callback:r=>{
-      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,WRITE_SCOPE))return no(Error('Permission to add events was not granted. Try again and allow it.'));
+      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,WRITE_SCOPE))return no(Error(tr('Permission to add events was not granted. Try again and allow it.')));
       token=r.access_token;canWrite=true;status();ok();
     },
-    error_callback:e=>no(Error(e.type==='popup_failed_to_open'?'Allow pop-ups for this site, then try again.':'Permission was not completed.'))
+    error_callback:e=>no(Error(e.type==='popup_failed_to_open'?tr('Allow pop-ups for this site, then try again.'):tr('Permission was not completed.')))
   }).requestAccessToken();
 })}
 async function gwrite(path,method,body,params){
@@ -604,16 +734,16 @@ async function gwrite(path,method,body,params){
   const r=await fetch(API+path+(params?'?'+new URLSearchParams(params):''),{method,headers:{Authorization:'Bearer '+token,...(body&&{'Content-Type':'application/json'})},body:body?JSON.stringify(body):undefined});
   const j=r.status===204?{}:await r.json().catch(()=>({}));
   if(!r.ok){
-    if(r.status===401){token=null;canWrite=false;status();throw Error('Session expired. Connect again.')}
-    if(r.status===403&&/insufficient|scope/i.test(JSON.stringify(j))){canWrite=false;throw Error('Zenit does not have permission to add events yet. Press the button again and allow it.')}
-    throw Error(j.error?.message||'Google Calendar request failed.');
+    if(r.status===401){token=null;canWrite=false;status();throw Error(tr('Session expired. Connect again.'))}
+    if(r.status===403&&/insufficient|scope/i.test(JSON.stringify(j))){canWrite=false;throw Error(tr('Zenit does not have permission to add events yet. Press the button again and allow it.'))}
+    throw Error(j.error?.message||tr('Google Calendar request failed.'));
   }
   return j;
 }
 function openAdd(text='',pre){
   if(!demo&&!token)return needConnect();
   const cals=addCals();
-  if(!cals.length)return say('No calendar you can add to was found. Press Refresh and try again.');
+  if(!cals.length)return say(tr('No calendar you can add to was found. Press Refresh and try again.'));
   const n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()+1),e=new Date(+s+36e5);
   $('#acal').innerHTML=cals.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   const prim=cals.find(c=>c.primary);if(prim)$('#acal').value=prim.id;
@@ -622,22 +752,22 @@ function openAdd(text='',pre){
   if(pre){$('#atitle').value=pre.title;$('#aquick').value='';$('#adate').value=ymd(pre.s);$('#astart').value=hm(pre.s);$('#aend').value=hm(pre.e)}
   $('#aallday').checked=false;$('#atimes').hidden=false;$('#aloc').value=$('#anotes').value='';$('#ameet').checked=false;
   $('#aquickrow').hidden=$('#ameetrow').hidden=demo;
-  $('#anote').textContent=demo?'Demo Mode: this stays in Zenit and is never sent to Google.':canWrite?'The event will be added to your Google Calendar.':'First time: Google will ask you to allow adding events. Zenit only adds events you create here, and Undo removes them.';
+  $('#anote').textContent=demo?tr('Demo Mode: this stays in Zenit and is never sent to Google.'):canWrite?tr('The event will be added to your Google Calendar.'):tr('First time: Google will ask you to allow adding events. Zenit only adds events you create here, and Undo removes them.');
   aerr('');$('#aform').hidden=false;$('#adone').hidden=true;$('#add').showModal();
   (text&&!demo?$('#aquick'):$('#atitle')).focus();
 }
 function eventBody(){
   const title=$('#atitle').value.trim(),d=$('#adate').value;
-  if(!title)throw Error('Give the event a title.');
-  if(!d)throw Error('Choose a date.');
+  if(!title)throw Error(tr('Give the event a title.'));
+  if(!d)throw Error(tr('Choose a date.'));
   const b={summary:title},loc=$('#aloc').value.trim(),desc=$('#anotes').value.trim(),[y,m,dd]=d.split('-').map(Number);
   if(loc)b.location=loc;if(desc)b.description=desc;
   if($('#aallday').checked){b.start={date:d};b.end={date:ymd(new Date(y,m-1,dd+1))}}
   else{
     const [sh,sm]=$('#astart').value.split(':').map(Number),[eh,em]=$('#aend').value.split(':').map(Number);
-    if([sh,sm,eh,em].some(isNaN))throw Error('Choose a start and end time.');
+    if([sh,sm,eh,em].some(isNaN))throw Error(tr('Choose a start and end time.'));
     const a=new Date(y,m-1,dd,sh,sm),z=new Date(y,m-1,dd,eh,em),tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if(z<=a)throw Error('The end must be after the start.');
+    if(z<=a)throw Error(tr('The end must be after the start.'));
     b.start={dateTime:a.toISOString(),timeZone:tz};b.end={dateTime:z.toISOString(),timeZone:tz};
   }
   return b;
@@ -655,16 +785,16 @@ function dropEvent(id){
 function done(ev,wasDemo){
   putEvent(ev);lastMade={id:ev.gid,cal:ev.cal.id,demo:wasDemo};
   $('#undo').hidden=false;render();
-  $('#adone').innerHTML=`<h2>Added ✓</h2><div><span class="dot" style="--c:${esc(ev.cal.color)}"></span><b>${esc(ev.title)}</b></div>
-   <div>${short(ev.s)}${ev.allDay?', all day':', '+time(ev.s)+' to '+time(ev.e)}</div>
-   ${ev.link?`<a href="${esc(ev.link)}" target="_blank" rel="noopener">Open in Google Calendar</a>`:'<small>Demo event: it stays in Zenit only.</small>'}
-   <div class="row"><button id="aundo" type="button" title="Remove this event again">Undo</button><button id="aanother" type="button" title="Add another event">Add another</button><button id="aideas2" type="button" title="Get more event ideas">✨ Ideas</button><button class="on" type="button" onclick="add.close()">Close</button></div>`;
+  $('#adone').innerHTML=`<h2>${tr('Added ✓')}</h2><div><span class="dot" style="--c:${esc(ev.cal.color)}"></span><b>${esc(ev.title)}</b></div>
+   <div>${short(ev.s)}${ev.allDay?', '+tr('all day'):', '+time(ev.s)+' '+tr('to')+' '+time(ev.e)}</div>
+   ${ev.link?`<a href="${esc(ev.link)}" target="_blank" rel="noopener">${tr('Open in Google Calendar')}</a>`:`<small>${tr('Demo event: it stays in Zenit only.')}</small>`}
+   <div class="row"><button id="aundo" type="button" title="${tr('Remove this event again')}">${tr('Undo')}</button><button id="aanother" type="button" title="${tr('Add another event')}">${tr('Add another')}</button><button id="aideas2" type="button" title="${tr('Get more event ideas')}">✨ Ideas</button><button class="on" type="button" onclick="add.close()">${tr('Close')}</button></div>`;
   $('#aform').hidden=true;$('#adone').hidden=false;
 }
 async function createEvent(){
   aerr('');const btn=$('#acreate');
   let b;try{b=eventBody()}catch(e){return aerr(e.message)}
-  const calId=$('#acal').value,cal=addCals().find(c=>c.id===calId);if(!cal)return aerr('Choose a calendar.');
+  const calId=$('#acal').value,cal=addCals().find(c=>c.id===calId);if(!cal)return aerr(tr('Choose a calendar.'));
   if(demo){
     const s=b.start.date?new Date(b.start.date+'T00:00'):new Date(b.start.dateTime),e=b.end.date?new Date(b.end.date+'T00:00'):new Date(b.end.dateTime);
     return done({cal,allDay:!!b.start.date,s,e,title:b.summary,loc:b.location||'',desc:b.description||'',att:[],video:'',link:'',free:false,gid:'demo-'+Date.now()},true);
@@ -678,8 +808,8 @@ async function createEvent(){
 }
 async function quickAdd(){
   aerr('');const t=$('#aquick').value.trim();
-  if(!t)return aerr('Type something like “Lunch with Ana Tuesday 2pm”.');
-  const cal=addCals().find(c=>c.id===$('#acal').value);if(!cal)return aerr('Choose a calendar.');
+  if(!t)return aerr(tr('Type something like “Lunch with Ana Tuesday 2pm”.'));
+  const cal=addCals().find(c=>c.id===$('#acal').value);if(!cal)return aerr(tr('Choose a calendar.'));
   const btn=$('#aquickgo');btn.disabled=true;
   try{
     const j=await gwrite('calendars/'+encodeURIComponent(cal.id)+'/events/quickAdd','POST',null,{text:t});
@@ -690,7 +820,7 @@ async function undoAdd(m=lastMade){
   if(!m)return false;
   try{
     if(!m.demo)await gwrite('calendars/'+encodeURIComponent(m.cal)+'/events/'+encodeURIComponent(m.id),'DELETE');
-    dropEvent(m.id);if(lastMade===m){lastMade=null;$('#undo').hidden=true}if(!m.demo)saveCal();render();say('Event removed.');
+    dropEvent(m.id);if(lastMade===m){lastMade=null;$('#undo').hidden=true}if(!m.demo)saveCal();render();say(tr('Event removed.'));
     if($('#add').open)$('#add').close();
     return true;
   }catch(e){say(e.message);if($('#add').open)$('#adone').insertAdjacentHTML('beforeend','<p>'+esc(e.message)+'</p>')}
@@ -706,14 +836,14 @@ $('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* IDEAS: suggests events by category. It reads which categories your next 7 days already have (matched by words in event
    titles) and fits ideas for the missing ones into your free gaps. All local rules: nothing is sent anywhere. */
 const CATS={
-  health:{n:'Health & fitness',i:'🏃',k:/\b(run|gym|yoga|workout|swim|walk|fitness|pilates|doctor|dentist|physio|cycl|hike|training)/i,w:[[7,9],[17.5,20]],ideas:[['Easy run',45],['Yoga session',60],['Walk in the park',40],['Gym workout',60],['Swim',45],['Stretch break',20]]},
-  social:{n:'Friends & social',i:'🥂',k:/\b(dinner|lunch|coffee|drinks|party|birthday|friends|brunch|date)\b/i,w:[[19,21.5],[12.5,14]],ideas:[['Coffee with a friend',60],['Meal with friends',120],['Call an old friend',30],['Board-game night',150],['Catch-up over a meal',75]]},
-  learn:{n:'Learning',i:'📚',k:/\b(class|course|study|lesson|read|learn|practice|workshop|lecture|language)/i,w:[[8,10],[20,22]],ideas:[['Read 30 pages',30],['Language practice',30],['Online course lesson',45],['Try a new recipe',60],['Watch a documentary',60]]},
-  family:{n:'Family & home',i:'🏡',k:/\b(family|mom|dad|kids?|school|parents|grand\w*|home)\b/i,w:[[10,12],[17,19]],ideas:[['Family meal',90],['Call the family',30],['Family walk',60],['Family movie time',120],['Plan the weekend together',30]]},
-  fun:{n:'Fun & hobbies',i:'🎨',k:/\b(hobby|music|guitar|paint\w*|game|movie|concert|museum|gig|photo\w*|cinema|theat(re|er))\b/i,w:[[17,20],[10,13]],ideas:[['Visit a museum',120],['Photo walk',90],['Play music',45],['Cinema',150],['Draw or paint',60]]},
-  focus:{n:'Work & focus',i:'🎯',k:/\b(focus|deep work|plan\w*|review|project|deadline|budget|report|standup|meeting|client|call)\b/i,w:[[9,11],[14,16]],ideas:[['Deep work block',90],['Weekly review',30],['Plan next week',30],['Inbox zero',30]]},
-  care:{n:'Self-care',i:'🧘',k:/\b(meditat\w*|massage|spa|nap|relax\w*|rest|break)\b/i,w:[[7,8.5],[20,22]],ideas:[['Meditation',15],['Quiet reading time',30],['Quiet cup of tea',20],['Screen-free hour',60],['Massage',60]]},
-  chores:{n:'Errands & chores',i:'🛒',k:/\b(shop\w*|grocer\w*|clean\w*|laundry|errands?|bank|pharmacy|repair|meal prep)\b/i,w:[[10,12],[17,19]],ideas:[['Grocery run',45],['Meal prep',90],['Tidy up',30],['Laundry',40],['Pay bills',20]]}
+  health:{n:'Health & fitness',i:'🏃',k:/\b(run|gym|yoga|workout|swim|walk|fitness|pilates|doctor|dentist|physio|cycl|hike|training|corre|gimnasio|nadar|nataci|caminata|m[eé]dico|dentista|fisio|bici|senderismo|entrena)/i,w:[[7,9],[17.5,20]],ideas:[['Easy run',45],['Yoga session',60],['Walk in the park',40],['Gym workout',60],['Swim',45],['Stretch break',20]]},
+  social:{n:'Friends & social',i:'🥂',k:/\b(dinner|lunch|coffee|drinks|party|birthday|friends|brunch|date|cena|comida|caf[eé]|copas|fiesta|cumplea\w*|amigos?|almuerzo)\b/i,w:[[19,21.5],[12.5,14]],ideas:[['Coffee with a friend',60],['Meal with friends',120],['Call an old friend',30],['Board-game night',150],['Catch-up over a meal',75]]},
+  learn:{n:'Learning',i:'📚',k:/\b(class|course|study|lesson|read|learn|practice|workshop|lecture|language|clase|curso|estudi|lecci|leer|lectura|aprend|taller|idioma)/i,w:[[8,10],[20,22]],ideas:[['Read 30 pages',30],['Language practice',30],['Online course lesson',45],['Try a new recipe',60],['Watch a documentary',60]]},
+  family:{n:'Family & home',i:'🏡',k:/\b(family|mom|dad|kids?|school|parents|grand\w*|home|familia|mam[aá]|pap[aá]|hijos?|colegio|padres|abuel\w*|casa)\b/i,w:[[10,12],[17,19]],ideas:[['Family meal',90],['Call the family',30],['Family walk',60],['Family movie time',120],['Plan the weekend together',30]]},
+  fun:{n:'Fun & hobbies',i:'🎨',k:/\b(hobby|music|guitar|paint\w*|game|movie|concert|museum|gig|photo\w*|cinema|theat(re|er)|m[uú]sica|guitarra|pintar|juego|pel[ií]cula|concierto|museo|foto\w*|cine|teatro)\b/i,w:[[17,20],[10,13]],ideas:[['Visit a museum',120],['Photo walk',90],['Play music',45],['Cinema',150],['Draw or paint',60]]},
+  focus:{n:'Work & focus',i:'🎯',k:/\b(focus|deep work|plan\w*|review|project|deadline|budget|report|standup|meeting|client|call|reuni[oó]n|proyecto|informe|presupuesto|llamada|cliente|revisi[oó]n|planific\w*)\b/i,w:[[9,11],[14,16]],ideas:[['Deep work block',90],['Weekly review',30],['Plan next week',30],['Inbox zero',30]]},
+  care:{n:'Self-care',i:'🧘',k:/\b(meditat\w*|massage|spa|nap|relax\w*|rest|break|meditar|masaje|siesta|descans\w*|relaj\w*)\b/i,w:[[7,8.5],[20,22]],ideas:[['Meditation',15],['Quiet reading time',30],['Quiet cup of tea',20],['Screen-free hour',60],['Massage',60]]},
+  chores:{n:'Errands & chores',i:'🛒',k:/\b(shop\w*|grocer\w*|clean\w*|laundry|errands?|bank|pharmacy|repair|meal prep|compra\w*|limpi\w*|colada|recados?|banco|farmacia|reparar)\b/i,w:[[10,12],[17,19]],ideas:[['Grocery run',45],['Meal prep',90],['Tidy up',30],['Laundry',40],['Pay bills',20]]}
 };
 const catOf=e=>Object.keys(CATS).find(k=>CATS[k].k.test(e.title+' '+e.loc));
 let sugSel=null,sugSeed=0,sugs=[];
@@ -733,7 +863,7 @@ function drawSug(){
   if(!sugSel)sugSel=new Set(Object.keys(CATS).sort((a,b)=>(count[a]||0)-(count[b]||0)).slice(0,3));
   sugs=[];const used=new Set,taken=[];
   [...sugSel].forEach((k,n)=>{
-    const c=CATS[k],[title,mins]=c.ideas[(sugSeed+n)%c.ideas.length];let found=null;
+    const c=CATS[k],[title0,mins]=c.ideas[(sugSeed+n)%c.ideas.length],title=tr(title0);let found=null;
     for(const pass of[0,1])for(let i=0;i<7&&!found;i++){
       const d=day(now,(i+n+sugSeed)%7);if(!pass&&used.has(+d))continue;
       const busy=data.events.filter(e=>!e.allDay&&!e.free&&!hidden.has(e.cal.id)&&on(e,d,day(d,1))).concat(taken);
@@ -743,8 +873,8 @@ function drawSug(){
     if(found){sugs.push(found);taken.push(found)}
   });
   $('#sugcats').innerHTML=Object.entries(CATS).map(([k,c])=>{const n=count[k]||0;
-    return`<button type="button" class="cat ${sugSel.has(k)?'on':''}" data-cat="${k}" aria-pressed="${sugSel.has(k)}" title="${sugSel.has(k)?'Remove':'Add'} ${esc(c.n)} ideas"><span>${c.i} ${c.n}</span><span class="bar"><i style="width:${Math.min(n,4)*25}%"></i></span><small>${n?n+' this week':'nothing yet'}</small></button>`}).join('');
-  $('#sugout').innerHTML=sugs.length?sugs.map((g,i)=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} to ${time(g.e)}</small></span><button type="button" data-sg="${i}" title="Review and add this event">Add</button></div>`).join(''):'<p>Pick a category above. If nothing shows, there is no free gap that fits this week.</p>';
+    return`<button type="button" class="cat ${sugSel.has(k)?'on':''}" data-cat="${k}" aria-pressed="${sugSel.has(k)}" title="${esc(tr(sugSel.has(k)?'Remove {0} ideas':'Add {0} ideas',tr(c.n)))}"><span>${c.i} ${esc(tr(c.n))}</span><span class="bar"><i style="width:${Math.min(n,4)*25}%"></i></span><small>${n?tr('{0} this week',n):tr('nothing yet')}</small></button>`}).join('');
+  $('#sugout').innerHTML=sugs.length?sugs.map((g,i)=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} ${tr('to')} ${time(g.e)}</small></span><button type="button" data-sg="${i}" title="${tr('Review and add this event')}">${tr('Add')}</button></div>`).join(''):'<p>'+tr('Pick a category above. If nothing shows, there is no free gap that fits this week.')+'</p>';
 }
 $('#sugbtn').onclick=()=>{if(!demo&&!token&&!data.cals.length)return needConnect();drawSug();$('#sug').showModal()};
 $('#sug').addEventListener('click',e=>{
@@ -803,21 +933,21 @@ async function talk(text,show){
   const wait=cadd('bot','…');wait.classList.add('typing');
   try{
     if(show)await chatYear();
-    const r=await fetch(CHAT_URL+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatMsgs.slice(-10),context:chatCtx(),lang:'en'})});
+    const r=await fetch(CHAT_URL+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatMsgs.slice(-10),context:chatCtx(),lang:LANG})});
     const j=await r.json();
     if(!r.ok||!j.reply)throw Error(j.error?.message||'No reply');
     if(gen!==chatGen)return wait.remove();
     wait.textContent=j.reply;wait.classList.remove('typing');chatMsgs.push({role:'assistant',content:j.reply});speak(j.reply);
   }catch(e){
-    if(gen===chatGen){wait.textContent='I could not reach my brain just now. Please try again in a moment.';wait.classList.remove('typing');chatMsgs.pop()}
+    if(gen===chatGen){wait.textContent=tr('I could not reach my brain just now. Please try again in a moment.');wait.classList.remove('typing');chatMsgs.pop()}
   }finally{if(gen===chatGen)chatBusy=false;clog.scrollTop=clog.scrollHeight}
 }
 function chatSync(){ // starts a fresh conversation (with a greeting) whenever the data source changes
-  const key=demo?'demo':real.cals.length?'real':'none';
+  const k0=demo?'demo':real.cals.length?'real':'none',key=k0+LANG;
   if(key===chatKey)return;
   chatKey=key;chatGen++;chatBusy=false;chatMsgs=[];clog.textContent='';if(typeof stopVoice==='function')stopVoice();
-  if(key==='none')return cadd('bot','Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.');
-  talk('Hello! Greet me warmly in one short line, then remind me of today’s events and anything important coming up this week. Keep it brief.',false);
+  if(k0==='none')return cadd('bot',tr('Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.'));
+  talk(tr('Hello! Greet me warmly in one short line, then remind me of today’s events and anything important coming up this week. Keep it brief.'),false);
 }
 /* CHAT ADD: write “add lunch with Ana Friday 2pm” (English or Spanish) and Zenit reads the title, day, time and length
    itself, creates the event straight away and shows Undo in the chat. Local rules only: the sentence is never sent anywhere
@@ -955,7 +1085,7 @@ const CL={
 };
 async function chatAdd(raw){
   let t=raw.trim();
-  if(chatPend&&/^(cancel|never ?mind|forget it|no|stop|cancela|cancelar|olvidalo|olvídalo|vale no)\b/i.test(t)){const L=CL[isEs(chatPend)?'es':'en'];chatPend='';cadd('user',t);return void cadd('bot',L.cancel)}
+  if(chatPend&&/^(cancel|never ?mind|forget it|no|stop|cancela|cancelar|olvidalo|olvídalo|vale no)\b/i.test(t)){const L=CL[isEs(chatPend)?'es':LANG];chatPend='';cadd('user',t);return void cadd('bot',L.cancel)}
   cadd('user',t);
   const full=chatPend?chatPend+' '+t:t;
   // a calendar named in the sentence: “in my Work calendar”
@@ -965,7 +1095,7 @@ async function chatAdd(raw){
     const want=cm[1].toLowerCase().replace(/^google\s*/,'').trim(),f=want&&cals.find(c=>c.name.toLowerCase().includes(want)||want.includes(c.name.toLowerCase()));
     if(f){cal=f;txt=full.replace(cm[0],' ');break}
   }
-  const L=CL[isEs(full)?'es':'en'],p=parseAdd(txt);
+  const L=CL[isEs(full)?'es':LANG],p=parseAdd(txt);
   if(p.missing){chatPend=full;
     if(p.missing==='title')return void cadd('bot',L.title);
     if(p.missing==='when')return void cadd('bot',L.when);
@@ -1000,8 +1130,8 @@ async function chatAdd(raw){
 }
 function chatSend(t){
   t=t.trim();if(!t||chatBusy)return;
-  if(chatKey==='none'){cadd('user',t);return void cadd('bot','Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.')}
-  if(/^(suggest|ideas?|inspire me|surprise me)\b/i.test(t)){cadd('user',t);cadd('bot','Here are ideas that fit your free gaps this week.');return void $('#sugbtn').click()}
+  if(chatKey.startsWith('none')){cadd('user',t);return void cadd('bot',tr('Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.'))}
+  if(/^(suggest|ideas?|inspire me|surprise me|sugerencias?|sugi[eé]reme|ins?p[ií]rame|sorpr[eé]ndeme)\b/i.test(t)){cadd('user',t);cadd('bot',tr('Here are ideas that fit your free gaps this week.'));return void $('#sugbtn').click()}
   if(ADDRE_RAW.test(t)){chatPend='';return void chatAdd(t)}
   if(chatPend)return void chatAdd(t);
   if(implicitEvent(t))return void chatAdd(t);
@@ -1010,7 +1140,7 @@ function chatSend(t){
 /* Read aloud: Zenit speaks each reply with the browser's built-in voice (no server, no cost). */
 let voiceOn=store.get('voice')!=='0';
 const hasTTS='speechSynthesis' in window;
-function voiceBtn(){const b=$('#voice');b.hidden=!hasTTS;b.textContent=voiceOn?'🔊 Voice on':'🔇 Voice off';b.setAttribute('aria-pressed',voiceOn)}
+function voiceBtn(){const b=$('#voice');b.hidden=!hasTTS;b.textContent=tr(voiceOn?'🔊 Voice on':'🔇 Voice off');b.setAttribute('aria-pressed',voiceOn)}
 function stopVoice(){if(hasTTS)speechSynthesis.cancel()}
 function speak(t){
   if(!voiceOn||!hasTTS)return;
@@ -1033,6 +1163,29 @@ addEventListener('pagehide',stopVoice);
 $('#chatform').onsubmit=e=>{e.preventDefault();const i=$('#chatin'),t=i.value;i.value='';chatSend(t)};
 $('#chatchips').onclick=e=>{const b=e.target.closest('button');if(b)chatSend(b.dataset.ask)};
 
+/* LANGUAGE: English or Spanish on the same page. Static text is collected once and swapped; dynamic text uses tr(). */
+const TX=[],AT=[],ATTRS=['title','placeholder','aria-label','data-ask'];
+function collect(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/\S/.test(n.nodeValue)&&!n.parentElement.closest('script,style,[data-l]')?1:2});
+  for(let n;n=w.nextNode();)TX.push([n,n.nodeValue]);
+  document.querySelectorAll('[title],[placeholder],[aria-label],[data-ask]').forEach(el=>{if(el.closest('[data-l]'))return;const o={};for(const a of ATTRS)if(el.hasAttribute(a))o[a]=el.getAttribute(a);AT.push([el,o])});
+}
+function applyLang(){
+  document.documentElement.lang=LANG;
+  for(const[n,o]of TX){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(o),v=LANG==='es'&&ES[m[2].replace(/\s+/g,' ')];n.nodeValue=v?m[1]+v+m[3]:o}
+  for(const[el,o]of AT)for(const a in o){const v=LANG==='es'&&ES[o[a].replace(/\s+/g,' ')];el.setAttribute(a,v||o[a])}
+  document.title=LANG==='es'?'Zenit · Claridad al instante':'Zenit · Instant schedule clarity';
+  document.querySelector('meta[name=description]').content=LANG==='es'?'Mira hoy, esta semana, este mes y todo el año desde tu Google Calendar.':'See today, this week, this month and the whole year from your Google Calendar.';
+  document.querySelectorAll('#lang a').forEach(a=>a.setAttribute('aria-current',String(a.getAttribute('lang')===LANG)));
+  status();theme(document.documentElement.classList.contains('dark'));voiceBtn();
+}
+function setLang(l){
+  if(l===LANG)return;LANG=l;store.set('lang',l);stopVoice();
+  applyLang();if(demo)data=sample();say(demo?tr('Showing sample events.'):savedNote());render();
+  if($('#sug').open)drawSug();
+}
+document.querySelectorAll('#lang a').forEach(a=>a.onclick=e=>{e.preventDefault();setLang(a.getAttribute('lang'))});
+collect();applyLang();
 restoreCal();say(savedNote());render();
 </script>
 </body>
