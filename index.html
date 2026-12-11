@@ -78,6 +78,7 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
 #chat{flex:none;display:flex;flex-direction:column;height:clamp(240px,34dvh,330px);border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 #chath{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 16px;background:linear-gradient(100deg,#8b3ffc,#e8357a);color:#fff;font-weight:600}
 #chath small{margin-left:auto;font-weight:400;opacity:.85}
+#chath button{background:#fff3;color:#fff;border:0;padding:3px 11px 3px 11px;font-size:12px}
 #chatlog{flex:1;min-height:0;overflow:auto;padding:12px 16px 4px 16px;display:flex;flex-direction:column;gap:8px}
 .cm{max-width:min(640px,88%);padding:8px 13px 8px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm.bot{align-self:flex-start;background:var(--bg);border-bottom-left-radius:5px}
@@ -100,7 +101,7 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
  <button id="connect">Connect Google Calendar</button>
 </header>
 <div id="chat" role="region" aria-label="Chat with Zenit">
- <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small></div>
+ <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small><button id="voice" type="button" aria-pressed="true">🔊 Voice on</button></div>
  <div id="chatlog" aria-live="polite"></div>
  <div id="chatchips"><button type="button" data-ask="What do I have today?">Today</button><button type="button" data-ask="What does my week look like?">This week</button><button type="button" data-ask="What is coming up this month?">This month</button><button type="button" data-ask="Give me an overview of my year.">This year</button><button type="button" data-ask="When am I free this week?">Free time</button></div>
  <form id="chatform"><input id="chatin" maxlength="300" autocomplete="off" placeholder="Ask Zenit about your calendar" aria-label="Message Zenit"><button id="chatsend">Send</button></form>
@@ -466,7 +467,7 @@ async function talk(text,show){
     const j=await r.json();
     if(!r.ok||!j.reply)throw Error(j.error?.message||'No reply');
     if(gen!==chatGen)return wait.remove();
-    wait.textContent=j.reply;wait.classList.remove('typing');chatMsgs.push({role:'assistant',content:j.reply});
+    wait.textContent=j.reply;wait.classList.remove('typing');chatMsgs.push({role:'assistant',content:j.reply});speak(j.reply);
   }catch(e){
     if(gen===chatGen){wait.textContent='I could not reach my brain just now. Please try again in a moment.';wait.classList.remove('typing');chatMsgs.pop()}
   }finally{if(gen===chatGen)chatBusy=false;clog.scrollTop=clog.scrollHeight}
@@ -474,15 +475,38 @@ async function talk(text,show){
 function chatSync(){ // starts a fresh conversation (with a greeting) whenever the data source changes
   const key=demo?'demo':(token&&real.cals.length)?'real':'none';
   if(key===chatKey)return;
-  chatKey=key;chatGen++;chatBusy=false;chatMsgs=[];clog.textContent='';
+  chatKey=key;chatGen++;chatBusy=false;chatMsgs=[];clog.textContent='';if(typeof stopVoice==='function')stopVoice();
   if(key==='none')return cadd('bot','Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.');
   talk('Hello! Greet me warmly in one short line, then remind me of today’s events and anything important coming up this week. Keep it brief.',false);
 }
 function chatSend(t){
   t=t.trim();if(!t||chatBusy)return;
   if(chatKey==='none'){cadd('user',t);return void cadd('bot','Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.')}
-  talk(t,true);
+  stopVoice();talk(t,true);
 }
+/* Read aloud: Zenit speaks each reply with the browser's built-in voice (no server, no cost). */
+let voiceOn=store.get('voice')!=='0';
+const hasTTS='speechSynthesis' in window;
+function voiceBtn(){const b=$('#voice');b.hidden=!hasTTS;b.textContent=voiceOn?'🔊 Voice on':'🔇 Voice off';b.setAttribute('aria-pressed',voiceOn)}
+function stopVoice(){if(hasTTS)speechSynthesis.cancel()}
+function speak(t){
+  if(!voiceOn||!hasTTS)return;
+  stopVoice();
+  const clean=String(t).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu,'').replace(/\s*\|\s*/g,', ').replace(/\s+/g,' ').trim();
+  if(!clean)return;
+  const w=clean.toLowerCase(),score=re=>(w.match(re)||[]).length;
+  const es=score(/[¿¡ñáéíóú]|\b(el|la|los|las|que|hoy|tienes|tu|hola|buenos|buenas|con|para|una|hay)\b/g),en=score(/\b(the|you|your|today|hello|hi|have|with|and|is|are|this|week)\b/g);
+  const u=new SpeechSynthesisUtterance(clean);u.lang=es>en?'es-ES':'en-US';u.rate=1;
+  const v=speechSynthesis.getVoices().find(x=>x.lang.replace('_','-').toLowerCase()===u.lang.toLowerCase())||speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+$('#voice').onclick=()=>{voiceOn=!voiceOn;store.set('voice',voiceOn?'1':'0');voiceBtn();if(!voiceOn)stopVoice()};
+voiceBtn();
+// Browsers only allow speech after a tap or click, so the first tap on the page unlocks it.
+addEventListener('pointerdown',()=>{if(hasTTS)speechSynthesis.speak(new SpeechSynthesisUtterance(''))},{once:true});
+addEventListener('pagehide',stopVoice);
+
 $('#chatform').onsubmit=e=>{e.preventDefault();const i=$('#chatin'),t=i.value;i.value='';chatSend(t)};
 $('#chatchips').onclick=e=>{const b=e.target.closest('button');if(b)chatSend(b.dataset.ask)};
 
