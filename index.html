@@ -222,7 +222,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
 <p>The most fun part of Zenit. It looks at your next 7 days, notices which parts of life are getting no attention (health, friends, learning, family, hobbies, focus, self-care, errands) and proposes things to do right inside your free gaps. Every category has its own color.</p>
 <ul>
  <li>Tap <b>✨ Ideas</b>, choose your categories and tap <b>Add</b> on any idea to review it before it is created.</li>
- <li><b>Pick what is missing</b> selects the three categories your week has least of. <b>Shuffle ideas</b> brings new ones. <b>Fill my week</b> adds a balanced mix in one go, and <b>Undo all</b> takes it back.</li>
+ <li><b>Pick what is missing</b> selects the three categories your week has least of. <b>Shuffle ideas</b> brings new ones. <b>Fill my week</b> adds a random mix from the categories you have selected in one go, and <b>Undo all</b> takes it back.</li>
  <li>After you create an idea you land back on the panel with a confirmation and an Undo, so you can keep going.</li>
  <li>In the chat, just type “ideas”.</li></ul></div>
  <div><h3>What you can do</h3><ul>
@@ -249,7 +249,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
 <p>La parte más divertida de Zenit. Mira tus próximos 7 días, detecta qué áreas de tu vida se están quedando sin atención (salud, amigos, aprendizaje, familia, aficiones, concentración, autocuidado, recados) y propone planes justo en tus huecos libres. Cada categoría tiene su propio color.</p>
 <ul>
  <li>Pulsa <b>✨ Ideas</b>, elige tus categorías y pulsa <b>Añadir</b> en cualquier idea para revisarla antes de crearla.</li>
- <li><b>Elegir lo que falta</b> selecciona las tres categorías que menos tiene tu semana. <b>Mezclar ideas</b> trae otras nuevas. <b>Llenar mi semana</b> añade una mezcla equilibrada de golpe, y <b>Deshacer todo</b> la quita.</li>
+ <li><b>Elegir lo que falta</b> selecciona las tres categorías que menos tiene tu semana. <b>Mezclar ideas</b> trae otras nuevas. <b>Llenar mi semana</b> añade de golpe una mezcla al azar de las categorías que tengas seleccionadas, y <b>Deshacer todo</b> la quita.</li>
  <li>Al crear una idea vuelves al panel con una confirmación y un Deshacer, para seguir añadiendo.</li>
  <li>En el chat, escribe “ideas”.</li></ul></div>
  <div><h3>Qué puedes hacer</h3><ul>
@@ -292,7 +292,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <small>Zenit checks what your next 7 days are missing and fits ideas into your free gaps. Choose categories, then tap Add to review an idea before it is created.</small>
  <div id="sugdone" role="status"></div>
  <div id="sugcats"></div>
- <div class="row"><button id="sugneg" type="button" title="Select the categories your week has least of">Pick what is missing</button><button id="sugshuf" type="button" title="Show different ideas and times">🎲 Shuffle ideas</button><button id="sugrand" type="button" title="Add random ideas from all categories to your next 7 days, in your free gaps. You can undo them all">⚡ Fill my week</button></div>
+ <div class="row"><button id="sugneg" type="button" title="Select the categories your week has least of">Pick what is missing</button><button id="sugshuf" type="button" title="Show different ideas and times">🎲 Shuffle ideas</button><button id="sugrand" type="button" title="Add random ideas from the selected categories to your next 7 days, in your free gaps. You can undo them all">⚡ Fill my week</button></div>
  <div id="sugout"></div>
 </dialog>
 <dialog id="add" aria-label="Add event">
@@ -437,7 +437,7 @@ const ES={
 "Visit a museum":"Visitar un museo","Photo walk":"Paseo fotográfico","Play music":"Tocar música","Cinema":"Cine","Draw or paint":"Dibujar o pintar",
 "Deep work block":"Bloque de trabajo profundo","Weekly review":"Revisión semanal","Plan next week":"Planear la próxima semana","Inbox zero":"Bandeja de entrada a cero",
 "Meditation":"Meditación","Quiet reading time":"Rato tranquilo de lectura","Quiet cup of tea":"Té tranquilo","Screen-free hour":"Una hora sin pantallas","Massage":"Masaje",
-"⚡ Fill my week":"⚡ Llenar mi semana","Add random ideas from all categories to your next 7 days, in your free gaps. You can undo them all":"Añade ideas al azar de todas las categorías a tus próximos 7 días, en tus huecos libres. Puedes deshacerlas todas",
+"⚡ Fill my week":"⚡ Llenar mi semana","Add random ideas from the selected categories to your next 7 days, in your free gaps. You can undo them all":"Añade ideas al azar de las categorías seleccionadas a tus próximos 7 días, en tus huecos libres. Puedes deshacerlas todas",
 "Adding ideas to your calendar…":"Añadiendo ideas a tu calendario…","Added {0} ideas to your week ✓":"Se han añadido {0} ideas a tu semana ✓","Undo all":"Deshacer todo","Remove all the ideas just added":"Quita todas las ideas que acabas de añadir","Nothing fit in your free gaps this week.":"No cabe nada en tus huecos libres esta semana.","Removed {0} ideas.":"Se han quitado {0} ideas.",
 "Grocery run":"Hacer la compra","Bike ride":"Paseo en bici","Visit a friend":"Visitar a un amigo","Go out for a drink":"Salir a tomar algo","Listen to a podcast":"Escuchar un pódcast","Practice an instrument":"Practicar un instrumento","Cook together":"Cocinar juntos","Board games with the family":"Juegos de mesa en familia","Write in a journal":"Escribir en un diario","Go to a concert":"Ir a un concierto","Tidy your desk":"Ordenar el escritorio","Learn something new for work":"Aprender algo nuevo para el trabajo","Take a bath":"Darse un baño","Gentle stretching":"Estiramientos suaves","Declutter a drawer":"Ordenar un cajón","Water the plants":"Regar las plantas","Morning stretching":"Estiramientos matinales","Jog by the river":"Trotar junto al río","Strength training":"Entrenamiento de fuerza","Dance session":"Sesión de baile","Pilates class":"Clase de pilates","Evening walk":"Paseo vespertino","Foam rolling":"Masaje con foam roller","Video call with a friend":"Videollamada con un amigo","Picnic with friends":"Picnic con amigos","Game night":"Noche de juegos","Surprise someone with a visit":"Sorprender a alguien con una visita","Join a club meetup":"Asistir a un encuentro de un club","Walk and talk with a friend":"Pasear y charlar con un amigo","Host a dinner":"Organizar una cena","Watch a TED talk":"Ver una charla TED","Learn 10 new words":"Aprender 10 palabras nuevas","Take an online class":"Hacer una clase online","Read an article in depth":"Leer un artículo a fondo","Practice a skill":"Practicar una habilidad","Take notes on a book":"Tomar notas de un libro","Study a new topic":"Estudiar un tema nuevo","Family game night":"Noche de juegos en familia","Bake together":"Hornear juntos","Call grandparents":"Llamar a los abuelos","Family bike ride":"Paseo en bici en familia","Look at old photos":"Ver fotos antiguas","Help with homework":"Ayudar con los deberes","Family dinner out":"Cenar fuera en familia","Try a new café":"Probar una cafetería nueva","Karaoke night":"Noche de karaoke","Visit an exhibition":"Visitar una exposición","Watch a favorite film":"Ver una película favorita","Do a puzzle":"Hacer un puzzle","Play video games":"Jugar a videojuegos","Go stargazing":"Observar las estrellas","Clear your to-do list":"Despejar tu lista de tareas","Write a status update":"Escribir un informe de estado","Brainstorm ideas":"Lluvia de ideas","Review goals":"Revisar objetivos","Organize files":"Organizar archivos","Prepare a presentation":"Preparar una presentación","Focus sprint":"Sprint de concentración","Breathing exercises":"Ejercicios de respiración","Walk without phone":"Paseo sin móvil","Listen to calm music":"Escuchar música relajante","Skincare routine":"Rutina de cuidado de la piel","Early night":"Acostarse temprano","Gratitude journaling":"Diario de gratitud","Sit in the sun":"Sentarse al sol","Clean the kitchen":"Limpiar la cocina","Change the bedsheets":"Cambiar las sábanas","Organize the closet":"Ordenar el armario","Take out the recycling":"Sacar el reciclaje","Fix something at home":"Arreglar algo en casa","Plan the week’s meals":"Planear las comidas de la semana","Return a package":"Devolver un paquete","Prepare tomorrow’s priorities":"Preparar las prioridades de mañana","Meal prep":"Preparar comidas","Tidy up":"Ordenar","Laundry":"Colada","Pay bills":"Pagar facturas",
 "Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.":"Hola, soy Zenit 👋 Conecta Google Calendar o prueba el modo demo y repasaré contigo tu día, tu semana, tu mes y tu año.",
@@ -1095,16 +1095,17 @@ async function fillWeek(){
   const cal=addCals().find(c=>c.primary)||addCals()[0];
   if(!cal)return say(tr('No calendar you can add to was found. Press Refresh and try again.'));
   const now=new Date,pool=[],picks=[],taken=[],used=new Set;
-  for(const k in CATS)CATS[k].ideas.forEach(([n,m])=>pool.push({k,n,m}));
+  const sel=sugSel&&sugSel.size?[...sugSel]:Object.keys(CATS); // only the categories ticked in the panel right now (all of them if none is)
+  for(const k of sel)CATS[k].ideas.forEach(([n,m])=>pool.push({k,n,m}));
   const rnd=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   for(let i=0;i<7;i++){
-    const d=day(now,i),cats=new Set;
+    const d=day(now,i),cats=new Set;let n=0;
     const base=data.events.filter(e=>!e.allDay&&!e.free&&!hidden.has(e.cal.id)&&on(e,d,day(d,1)));
     for(const it of rnd(pool)){
-      if(cats.size>=2)break;
-      if(cats.has(it.k)||used.has(it.n))continue;
+      if(n>=2)break;
+      if(used.has(it.n)||(sel.length>1&&cats.has(it.k)))continue; // two per day, from different categories (the same one if only one is selected)
       let s=null;for(const w of rnd(CATS[it.k].w)){s=findSlot(d,w,it.m,base.concat(taken));if(s)break}
-      if(s){const g={k:it.k,title:tr(it.n),s,e:new Date(+s+it.m*6e4)};picks.push(g);taken.push(g);cats.add(it.k);used.add(it.n)}
+      if(s){const g={k:it.k,title:tr(it.n),s,e:new Date(+s+it.m*6e4)};picks.push(g);taken.push(g);cats.add(it.k);used.add(it.n);n++}
     }
   }
   if(!picks.length)return say(tr('Nothing fit in your free gaps this week.'));
