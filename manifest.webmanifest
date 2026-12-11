@@ -1,7 +1,7 @@
 {
   "name": "Zenit",
   "short_name": "Zenit",
-  "description": "Your Google Calendar, in full color.",
+  "description": "Instant schedule clarity.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
