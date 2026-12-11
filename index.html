@@ -117,7 +117,8 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
 #addbtn{background:#2f9e6f;color:#fff;border:0;font-weight:600}#addbtn:hover{background:#25805a}
 #undo{align-self:flex-start}
 #aerr{color:var(--now)}
-#sugbtn{background:#8b3ffc;color:#fff;border:0;font-weight:600}#sugbtn:hover{background:#7126e0}
+#sugbtn,#aideas,#aideas2,.sgc button{background:#8b3ffc;color:#fff;border:0;font-weight:600}#sugbtn:hover,#aideas:hover,#aideas2:hover,.sgc button:hover{background:#7126e0}
+#needcon{margin:auto;height:fit-content;max-height:90dvh;width:min(360px,92vw);border:1px solid var(--line);border-radius:18px}#needcon .row{flex-wrap:wrap}
 #sugcats,#sugout{display:grid;gap:8px}
 .cat{display:grid;grid-template-columns:1fr 64px auto;gap:10px;align-items:center;width:100%;text-align:left;border-radius:14px}
 .cat small{opacity:.8;min-width:78px;text-align:right}
@@ -209,6 +210,11 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <div class="row"><button class="on" id="askgo" title="Send your access request">Send request</button><button title="Close this window" onclick="ask.close()">Close</button></div>
  <div id="askmsg" role="status"></div>
 </dialog>
+<dialog id="needcon" aria-label="Connect your calendar">
+ <h2>Connect your calendar first</h2>
+ <p>To add events or get ideas, connect Google Calendar, or try Demo Mode with sample events.</p>
+ <div class="row"><button class="on" id="needgo" type="button" title="Sign in with Google">Connect Google Calendar</button><button id="needdemo" type="button" title="Try Zenit with sample events">Demo Mode</button><button type="button" title="Close this window" onclick="needcon.close()">Close</button></div>
+</dialog>
 <dialog id="sug" aria-label="Event ideas">
  <div class="row"><h2 style="margin-right:auto">✨ Ideas for your week</h2><button type="button" title="Close this window" onclick="sug.close()">Close</button></div>
  <small>Zenit checks what your next 7 days are missing and fits ideas into your free gaps. Choose categories, then tap Add to review an idea before it is created.</small>
@@ -276,6 +282,9 @@ const url=u=>/^https:\/\//i.test(u||'')?u:'';
 const on=(e,a,b)=>e.s<b&&(e.e>a||e.s>=a);
 const plain=h=>new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>|<\/(p|li|div)>/gi,'$&\n'),'text/html').body.textContent.trim();
 const say=t=>$('#msg').textContent=t||'';
+function needConnect(){$('#needcon').showModal()}
+$('#needgo').onclick=()=>{$('#needcon').close();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#connect').click()};
+$('#needdemo').onclick=()=>{$('#needcon').close();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#demo').click()};
 
 /* Saved copy of the calendar, kept in this browser until Disconnect or "Forget saved calendar". */
 const SAVED='zenit-cal';let savedAt=0;
@@ -592,7 +601,7 @@ async function gwrite(path,method,body,params){
   return j;
 }
 function openAdd(text='',pre){
-  if(!demo&&!token)return say('Connect Google Calendar first, or try Demo Mode.');
+  if(!demo&&!token)return needConnect();
   const cals=addCals();
   if(!cals.length)return say('No calendar you can add to was found. Press Refresh and try again.');
   const n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()+1),e=new Date(+s+36e5);
@@ -726,14 +735,14 @@ function drawSug(){
     return`<button type="button" class="cat ${sugSel.has(k)?'on':''}" data-cat="${k}" aria-pressed="${sugSel.has(k)}" title="${sugSel.has(k)?'Remove':'Add'} ${esc(c.n)} ideas"><span>${c.i} ${c.n}</span><span class="bar"><i style="width:${Math.min(n,4)*25}%"></i></span><small>${n?n+' this week':'nothing yet'}</small></button>`}).join('');
   $('#sugout').innerHTML=sugs.length?sugs.map((g,i)=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} to ${time(g.e)}</small></span><button type="button" data-sg="${i}" title="Review and add this event">Add</button></div>`).join(''):'<p>Pick a category above. If nothing shows, there is no free gap that fits this week.</p>';
 }
-$('#sugbtn').onclick=()=>{if(!data.cals.length)return say('Connect Google Calendar or try Demo Mode first.');drawSug();$('#sug').showModal()};
+$('#sugbtn').onclick=()=>{if(!demo&&!token&&!data.cals.length)return needConnect();drawSug();$('#sug').showModal()};
 $('#sug').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cat){sugSel.has(b.dataset.cat)?sugSel.delete(b.dataset.cat):sugSel.add(b.dataset.cat);drawSug()}
   if(b.id==='sugshuf'){sugSeed++;drawSug()}
   if(b.id==='sugneg'){sugSel=null;drawSug()}
   if(b.dataset.sg!=null){
-    if(!demo&&!token)return say('Connect Google Calendar to add events.');
+    if(!demo&&!token)return needConnect();
     const g=sugs[+b.dataset.sg];$('#sug').close();openAdd('',{title:g.title,s:g.s,e:g.e});
   }
 });
