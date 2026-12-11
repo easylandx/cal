@@ -132,6 +132,28 @@ html:not([lang=es]) [data-l=es],html[lang=es] [data-l=en]{display:none}
 #helpdlg [data-l]>*+*{margin-top:16px}
 #lang a{cursor:pointer}
 #sugrand{background:#ffd23f;color:#3b2d00;border:0;font-weight:700}#sugrand:hover{background:#ffc400}#sugrand:disabled{opacity:.6;cursor:wait}
+
+/* drag & drop + delete */
+.ev.mv{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.ev.lift{opacity:.35}
+.dz{border-radius:8px}
+.over{outline:2px dashed var(--now);outline-offset:-2px;background:color-mix(in srgb,var(--now) 12%,transparent)!important}
+.ghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;max-width:240px;padding:8px 12px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--c);box-shadow:0 8px 24px #0004;font-size:13px}
+.ghost small{display:block;color:var(--mute)}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;gap:10px;align-items:stretch;padding:10px clamp(12px,3vw,40px) max(12px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 24px #0002}
+#dock[hidden]{display:none}
+#dock .bin{flex:none;display:flex;align-items:center;gap:6px;padding:0 16px;border:2px dashed #c62828;border-radius:12px;color:#c62828;font-weight:600;min-height:54px}
+#dock .bin.over{background:#c6282833!important;outline:none}
+#days{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#days::-webkit-scrollbar{display:none}
+#days .dd{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;min-height:54px}
+#days .dd i{font-style:normal;font-size:10px;color:var(--mute);font-weight:400;text-transform:uppercase}
+#days .dd.today{border-color:var(--now)}
+#days .mo{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+#toast{position:fixed;z-index:95;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;padding:8px 10px 8px 18px;border-radius:99px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px #0004;max-width:calc(100vw - 24px)}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:inherit;border-color:currentColor;padding:4px 12px}
 </style>
 </head>
 <body>
@@ -279,6 +301,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <button id="forget" title="Delete the calendar copy saved in this browser">Forget saved calendar</button>
  <div class="row"><button id="save" title="Save your own Google Client ID in this browser">Save Client ID</button><button title="Close this window" onclick="settings.close()">Close</button></div>
 </dialog>
+<div id="dock" hidden></div><div id="toast" role="status" hidden></div>
 <script>
 /* TOKEN FLOW (all client-side, no server, no client secret)
  1. "Connect" asks Google Identity Services (GIS) for an access token in a Google popup.
@@ -374,7 +397,7 @@ const ES={
 "Request sent. Once you are added, press Connect Google Calendar.":"Solicitud enviada. Cuando te añadamos, pulsa Conectar Google Calendar.","Could not send. Check your connection and try again.":"No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.",
 "No calendar you can add to was found. Press Refresh and try again.":"No se encontró ningún calendario en el que puedas añadir. Pulsa Actualizar e inténtalo de nuevo.",
 "Demo Mode: this stays in Zenit and is never sent to Google.":"Modo demo: esto se queda en Zenit y nunca se envía a Google.","The event will be added to your Google Calendar.":"El evento se añadirá a tu Google Calendar.",
-"First time: Google will ask you to allow adding events. Zenit only adds events you create here, and Undo removes them.":"Primera vez: Google te pedirá permiso para añadir eventos. Zenit solo añade los eventos que creas aquí, y Deshacer los elimina.",
+"First time: Google will ask you to allow adding events. Zenit only changes events when you add, move or delete them here, and Undo reverses it.":"Primera vez: Google te pedirá permiso para añadir eventos. Zenit solo cambia eventos cuando los añades, mueves o eliminas aquí, y Deshacer lo revierte.",
 "Give the event a title.":"Ponle un título al evento.","Choose a date.":"Elige una fecha.","Choose a start and end time.":"Elige una hora de inicio y de fin.","The end must be after the start.":"El fin debe ser posterior al inicio.",
 "Permission to add events was not granted. Try again and allow it.":"No se concedió permiso para añadir eventos. Inténtalo de nuevo y acéptalo.","Allow pop-ups for this site, then try again.":"Permite las ventanas emergentes de este sitio e inténtalo de nuevo.","Permission was not completed.":"No se completó el permiso.",
 "Zenit does not have permission to add events yet. Press the button again and allow it.":"Zenit aún no tiene permiso para añadir eventos. Vuelve a pulsar el botón y acéptalo.",
@@ -456,7 +479,7 @@ async function api(path,params){
 function parse(v,cal){
   const allDay=!!v.start.date,at=x=>new Date(x.date?x.date+'T00:00':x.dateTime);
   const video=v.hangoutLink||v.conferenceData?.entryPoints?.find(p=>p.entryPointType==='video')?.uri||(v.location||'').match(/https:\/\/\S*(zoom|teams|meet|webex)\S*/i)?.[0];
-  return{cal,allDay,free:v.transparency==='transparent',s:at(v.start),e:at(v.end),title:v.summary||tr('(No title)'),loc:v.location||'',desc:plain(v.description),att:(v.attendees||[]).map(a=>a.displayName||a.email),video:url(video),link:url(v.htmlLink)};
+  return{cal,gid:v.id,allDay,free:v.transparency==='transparent',s:at(v.start),e:at(v.end),title:v.summary||tr('(No title)'),loc:v.location||'',desc:plain(v.description),att:(v.attendees||[]).map(a=>a.displayName||a.email),video:url(video),link:url(v.htmlLink)};
 }
 async function load(){
   if(!token)return;
@@ -481,7 +504,7 @@ async function load(){
 function sample(){
   const C=[['Personal','#2f7d5b'],['Work','#2563c9'],['Holidays','#c2410c']].map(([name,color])=>({id:'demo-'+name,name:tr(name),color}));
   const t=day(new Date),h=new Date().getHours();
-  const ev=(c,d,from,mins,title,loc='',video='')=>{const s=day(t,d);s.setMinutes(from*60);return{cal:C[c],s,e:new Date(+s+mins*6e4),allDay:mins>=1440,title:tr(title),loc:tr(loc),video,desc:tr('Sample event for previewing the layout.'),att:c===1?['Ana López','Marc Weber']:[],link:''}};
+  let gn=0;const ev=(c,d,from,mins,title,loc='',video='')=>{const s=day(t,d);s.setMinutes(from*60);return{cal:C[c],s,e:new Date(+s+mins*6e4),allDay:mins>=1440,title:tr(title),loc:tr(loc),video,desc:tr('Sample event for previewing the layout.'),att:c===1?['Ana López','Marc Weber']:[],link:'',gid:'demo-s'+(gn++)}};
   return{cals:C,events:[
     ev(0,0,7.5,45,'Morning run','Retiro Park'),ev(1,0,9.5,30,'Team standup','','https://meet.google.com/'),
     ev(1,0,h,60,'Design review','Room 2'),ev(0,0,Math.min(h+2,22),60,'Lunch with Sara','Café Central'),
@@ -495,6 +518,7 @@ function row(e,when,cls=''){
   const i=shown.push(e)-1,hay=(e.title+' '+e.loc+' '+e.desc).toLowerCase();
   if(word)cls+=hay.includes(word)?' hit':' dim';
   const meta=[e.allDay?tr('All day'):dur(e.e-e.s),e.video?tr('📹 Video'):'',e.loc&&!e.loc.startsWith('http')?'📍 '+esc(e.loc):''].filter(Boolean).join(' · ');
+  if(editable(e))cls+=' mv';
   return`<button class="ev ${cls}" title="Open event details" data-i="${i}" style="--c:${esc(e.cal.color)}"><time>${when}</time><span class="b">${esc(e.title)}<small>${meta}</small></span></button>`;
 }
 const range=e=>e.allDay?tr('All day'):time(e.s)+'<br>'+time(e.e);
@@ -518,17 +542,17 @@ function render(){
   }
   if(!marked)html+=mark;
   const col=document.querySelectorAll('section');
-  col[0].innerHTML='<h2>'+tr('Today')+'</h2>'+html+(today.length?'':none(tr('Nothing scheduled today.')));
+  col[0].innerHTML='<h2>'+tr('Today')+'</h2>'+html+(today.length?'':none(tr('Nothing scheduled today.')));col[0].dataset.day=dkey(t0);
 
   const tmr=all.filter(e=>on(e,t1,day(t1,1)));let th='';
   for(const e of tmr)th+=row(e,range(e));
-  col[1].innerHTML='<h2>'+tr('Tomorrow')+'</h2>'+th+(tmr.length?'':none(tr('Nothing scheduled tomorrow.')));
+  col[1].innerHTML='<h2>'+tr('Tomorrow')+'</h2>'+th+(tmr.length?'':none(tr('Nothing scheduled tomorrow.')));col[1].dataset.day=dkey(t1);
 
   let week='',best=null;
   for(let d=t0;d<wEnd;d=day(d,1)){
     const list=all.filter(e=>on(e,d,day(d,1))),h=busy(list,d,day(d,1));
     if(list.length&&(!best||h>best.h||(h===best.h&&list.length>best.n)))best={d,h,n:list.length};
-    if(d>t1&&list.length)week+=`<h3><span>${short(d)}</span><span>${nev(list.length)}</span></h3>`+list.map(e=>row(e,range(e))).join('');
+    if(d>t1&&list.length)week+=`<div class="dz" data-day="${dkey(d)}"><h3><span>${short(d)}</span><span>${nev(list.length)}</span></h3>`+list.map(e=>row(e,range(e))).join('')+'</div>';
   }
   col[2].innerHTML='<h2>'+tr('This Week')+'</h2>'+(week||none(tr('Nothing else this week.')));
 
@@ -597,6 +621,7 @@ document.addEventListener('click',ev=>{
 let today=new Date().toDateString();
 setInterval(()=>{
   if(today!==new Date().toDateString()){today=new Date().toDateString();demo?setDemo(true):load()}
+  if(drag&&drag.on)return;
   const y=[...document.querySelectorAll('section')].map(s=>s.scrollTop);render();
   document.querySelectorAll('section').forEach((s,i)=>s.scrollTop=y[i]);
 },60000);
@@ -755,7 +780,7 @@ function openAdd(text='',pre){
   if(pre){$('#atitle').value=pre.title;$('#aquick').value='';$('#adate').value=ymd(pre.s);$('#astart').value=hm(pre.s);$('#aend').value=hm(pre.e)}
   $('#aallday').checked=false;$('#atimes').hidden=false;$('#aloc').value=$('#anotes').value='';$('#ameet').checked=false;
   $('#aquickrow').hidden=$('#ameetrow').hidden=demo;
-  $('#anote').textContent=demo?tr('Demo Mode: this stays in Zenit and is never sent to Google.'):canWrite?tr('The event will be added to your Google Calendar.'):tr('First time: Google will ask you to allow adding events. Zenit only adds events you create here, and Undo removes them.');
+  $('#anote').textContent=demo?tr('Demo Mode: this stays in Zenit and is never sent to Google.'):canWrite?tr('The event will be added to your Google Calendar.'):tr('First time: Google will ask you to allow adding events. Zenit only changes events when you add, move or delete them here, and Undo reverses it.');
   aerr('');$('#aform').hidden=false;$('#adone').hidden=true;$('#add').showModal();
   (text&&!demo?$('#aquick'):$('#atitle')).focus();
 }
@@ -828,6 +853,132 @@ async function undoAdd(m=lastMade){
     return true;
   }catch(e){say(e.message);if($('#add').open)$('#adone').insertAdjacentHTML('beforeend','<p>'+esc(e.message)+'</p>')}
 }
+
+/* ---- Move events by dragging, delete them easily ----
+   Drag (mouse) or press-and-hold then drag (touch) an event. Drop it on a day (Today, Tomorrow,
+   a day in This Week) or on any day in the strip that appears at the bottom, or on the bin to delete.
+   Time and length stay the same. Every move/delete shows an Undo. Needs the same Google permission as adding. */
+function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function editable(e){return !!e.gid&&(demo?e.cal.id!=='demo-Holidays':!!token&&(e.cal.role==='owner'||e.cal.role==='writer'))}
+const copies=g=>{const o=new Set;for(const a of new Set([real.events,data.events,demoExtra,...Object.values(yc),cy.events]))if(a)for(const x of a)if(x.gid===g)o.add(x);return o};
+let toastT;
+function toast(msg,undo){
+  const t=$('#toast');t.textContent='';const m=document.createElement('span');m.textContent=msg;t.append(m);
+  if(undo){const b=document.createElement('button');b.textContent=tr('Undo');b.onclick=()=>{t.hidden=true;undo()};t.append(b)}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,9000);
+}
+const evPath=e=>'calendars/'+encodeURIComponent(e.cal.id)+'/events/'+encodeURIComponent(e.gid);
+async function setTimes(e,s,en,msg){
+  const old={s:e.s,e:e.e},put=(a,b)=>{for(const x of copies(e.gid)){x.s=a;x.e=b}if(!demo)saveCal();render()};
+  put(s,en);
+  try{
+    if(!demo){
+      const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+      await gwrite(evPath(e),'PATCH',e.allDay?{start:{date:dkey(s)},end:{date:dkey(en)}}:{start:{dateTime:s.toISOString(),timeZone:tz},end:{dateTime:en.toISOString(),timeZone:tz}});
+    }
+    toast(msg,msg===tr('Move undone.')?null:()=>setTimes(e,old.s,old.e,tr('Move undone.')));
+  }catch(err){put(old.s,old.e);say(err.message)}
+}
+function moveTo(e,key){
+  const [y,m,d]=key.split('-').map(Number),to=new Date(y,m-1,d),delta=Math.round((+to-+day(e.s))/864e5);
+  if(!delta)return;
+  const sh=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+delta,x.getHours(),x.getMinutes());
+  return setTimes(e,sh(e.s),sh(e.e),tr('Moved to {0}.',short(to)));
+}
+function reinsert(ev){demo?data.events.push(ev):putEvent(ev);render()}
+async function removeEvent(e){
+  const snap={...e};
+  dropEvent(e.gid);if(lastMade&&lastMade.id===e.gid){lastMade=null;$('#undo').hidden=true}
+  if(!demo)saveCal();render();
+  try{if(!demo)await gwrite(evPath(e),'DELETE')}catch(err){reinsert(snap);return say(err.message)}
+  toast(tr('Event deleted.'),()=>restoreEvent(snap));
+}
+async function restoreEvent(snap){
+  const ev={...snap};
+  try{
+    if(!demo){
+      try{await gwrite(evPath(snap),'PATCH',{status:'confirmed'})} // un-cancel the same event
+      catch{ // fall back to a fresh copy
+        const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const j=await gwrite('calendars/'+encodeURIComponent(snap.cal.id)+'/events','POST',{summary:snap.title,
+          ...(snap.loc&&{location:snap.loc}),...(snap.desc&&{description:snap.desc}),...(snap.free&&{transparency:'transparent'}),
+          ...(snap.allDay?{start:{date:dkey(snap.s)},end:{date:dkey(snap.e)}}:{start:{dateTime:snap.s.toISOString(),timeZone:tz},end:{dateTime:snap.e.toISOString(),timeZone:tz}})});
+        ev.gid=j.id;ev.link=url(j.htmlLink);
+      }
+    }
+    reinsert(ev);if(!demo)saveCal();toast(tr('Event restored.'));
+  }catch(err){say(err.message)}
+}
+// the event window gets a keyboard/phone-friendly way to do the same
+const inspect0=inspect;
+inspect=function(e){
+  inspect0(e);if(!editable(e))return;
+  const box=document.createElement('div');box.className='row';
+  box.innerHTML=`<input type="date" id="mvdate" value="${dkey(e.s)}" aria-label="${esc(tr('Move to day'))}" style="width:auto;flex:1"><button id="mvgo" class="on">${tr('Move')}</button><button id="delgo" style="color:#c62828;border-color:#c62828">${tr('Delete')}</button>`;
+  $('#detail').append(box);
+  $('#mvgo').onclick=()=>{const v=$('#mvdate').value;$('#detail').close();if(v)moveTo(e,v)};
+  $('#delgo').onclick=()=>{$('#detail').close();removeEvent(e)};
+};
+var drag=null,sup=false;
+function place(d){
+  d.g.style.transform=`translate(${d.px+14}px,${d.py+14}px)`;
+  const t=document.elementFromPoint(d.px,d.py);const z=t&&t.closest('[data-day],[data-del]');
+  if(z!==d.t){if(d.t)d.t.classList.remove('over');d.t=z;if(z)z.classList.add('over')}
+}
+function tick(){
+  const d=drag;if(!d||!d.on)return;
+  const r=d.days.getBoundingClientRect();
+  if(d.py>=r.top&&d.py<=r.bottom){const k=d.px<r.left+60?-12:d.px>r.right-60?12:0;if(k){d.days.scrollLeft+=k;place(d)}}
+  d.raf=requestAnimationFrame(tick);
+}
+function startDrag(){
+  const d=drag;if(!d||d.on)return;d.on=true;clearTimeout(d.timer);const e=d.e;
+  d.g=document.createElement('div');d.g.className='ghost';d.g.style.setProperty('--c',e.cal.color);
+  d.g.innerHTML=`<b>${esc(e.title)}</b><small>${esc(e.allDay?tr('All day'):time(e.s)+' – '+time(e.e))}</small>`;
+  document.body.append(d.g);d.b.classList.add('lift');document.body.classList.add('dragging');
+  const t0=day(new Date);let h=`<div class="bin" data-del="1">🗑 ${esc(tr('Drop here to delete'))}</div><div id="days">`,mo=-1;
+  for(let i=0;i<120;i++){
+    const x=day(t0,i);
+    if(x.getMonth()!==mo){mo=x.getMonth();h+=`<span class="mo">${esc(fmt(x,{month:'short'}))}</span>`}
+    h+=`<span class="dd${i?'':' today'}" data-day="${dkey(x)}"><i>${esc(fmt(x,{weekday:'narrow'}))}</i>${x.getDate()}</span>`;
+  }
+  const dock=$('#dock');dock.innerHTML=h+'</div>';dock.hidden=false;d.days=$('#days');
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch{}
+  place(d);d.raf=requestAnimationFrame(tick);
+}
+function endDrag(){
+  const d=drag;drag=null;if(!d)return;
+  clearTimeout(d.timer);cancelAnimationFrame(d.raf);
+  if(d.g)d.g.remove();if(d.t)d.t.classList.remove('over');d.b.classList.remove('lift');
+  document.body.classList.remove('dragging');$('#dock').hidden=true;
+  if(d.on){sup=true;setTimeout(()=>sup=false,80)}
+  return d;
+}
+document.addEventListener('pointerdown',ev=>{
+  if(ev.button>0||drag)return;const b=ev.target.closest('.ev.mv[data-i]');if(!b)return;
+  const e=shown[b.dataset.i];if(!e||!editable(e))return;
+  drag={e,b,on:false,touch:ev.pointerType!=='mouse',x:ev.clientX,y:ev.clientY,px:ev.clientX,py:ev.clientY};
+  if(drag.touch)drag.timer=setTimeout(startDrag,380); // press-and-hold so scrolling still works
+});
+document.addEventListener('pointermove',ev=>{
+  const d=drag;if(!d)return;d.px=ev.clientX;d.py=ev.clientY;
+  if(!d.on){
+    if(Math.hypot(d.px-d.x,d.py-d.y)<(d.touch?10:5))return;
+    if(d.touch){endDrag();return} // finger moved first: it is a scroll
+    startDrag();
+  }
+  place(d);
+});
+document.addEventListener('pointerup',()=>{
+  const d=endDrag();if(!d||!d.on||!d.t)return;
+  if(d.t.dataset.del)removeEvent(d.e);else moveTo(d.e,d.t.dataset.day);
+});
+document.addEventListener('pointercancel',()=>{endDrag()});
+document.addEventListener('touchmove',ev=>{if(drag&&drag.on)ev.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',ev=>{if(drag)ev.preventDefault()});
+document.addEventListener('click',ev=>{if(sup){ev.stopPropagation();ev.preventDefault()}},true);
+Object.assign(ES,{"Move":"Mover","Delete":"Eliminar","Drop here to delete":"Suelta aquí para eliminar","Move to day":"Mover al día","Moved to {0}.":"Movido a {0}.","Move undone.":"Movimiento deshecho.","Event deleted.":"Evento eliminado.","Event restored.":"Evento restaurado."});
+
 $('#addbtn').onclick=()=>openAdd();
 $('#acreate').onclick=createEvent;
 $('#aquickgo').onclick=quickAdd;
