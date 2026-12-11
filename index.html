@@ -134,6 +134,15 @@ html:not([lang=es]) [data-l=es],html[lang=es] [data-l=en]{display:none}
 #sugrand{background:#ffd23f;color:#3b2d00;border:0;font-weight:700}#sugrand:hover{background:#ffc400}#sugrand:disabled{opacity:.6;cursor:wait}
 
 .mnow{display:block}
+/* ideas panel: one colour per category */
+.cat,.sgc{--cc:#8b3ffc}
+.cat{border:1.5px solid var(--cc);background:color-mix(in srgb,var(--cc) 12%,var(--card));color:var(--ink)}
+.cat.on{background:var(--cc);border-color:var(--cc);color:#fff}
+.cat .bar i{background:var(--cc)}.cat.on .bar{background:#fff4}.cat.on .bar i{background:#fff}
+.sgc{border-left:5px solid var(--cc);background:color-mix(in srgb,var(--cc) 8%,var(--card))}
+.sgc button,.sgc button:hover{background:var(--cc)}.sgc button:hover{filter:brightness(.9)}
+#sugdone:empty{display:none}#sugdone .sgc{border:2px solid var(--cc);border-left-width:5px}
+#sugout h3 .dot{margin-right:6px}
 /* drag & drop + delete */
 .ev.mv{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
@@ -268,6 +277,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
 <dialog id="sug" aria-label="Event ideas">
  <div class="row"><h2 style="margin-right:auto">✨ Ideas for your week</h2><button type="button" title="Close this window" onclick="sug.close()">Close</button></div>
  <small>Zenit checks what your next 7 days are missing and fits ideas into your free gaps. Choose categories, then tap Add to review an idea before it is created.</small>
+ <div id="sugdone" role="status"></div>
  <div id="sugcats"></div>
  <div class="row"><button id="sugneg" type="button" title="Select the categories your week has least of">Pick what is missing</button><button id="sugshuf" type="button" title="Show different ideas and times">🎲 Shuffle ideas</button><button id="sugrand" type="button" title="Add random ideas from all categories to your next 7 days, in your free gaps. You can undo them all">⚡ Fill my week</button></div>
  <div id="sugout"></div>
@@ -727,13 +737,15 @@ const message=()=>{const l=Object.keys(slotLines).filter(k=>!skipDays.has(+k)).s
 $('#freebtn').onclick=()=>{$('#copied').textContent='';drawFree();$('#free').showModal()};
 $('#from').onchange=$('#to').onchange=drawFree;
 $('#slots').onchange=e=>skipDays[e.target.checked?'delete':'add'](+e.target.value);
-function waOpen(text){
-  const q=encodeURIComponent(text),mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function waOpen(text){ // opens the WhatsApp app straight away on phones: no timers, no fallback page, no extra prompt of our own
+  const q=encodeURIComponent(text),ua=navigator.userAgent,android=/Android/i.test(ua),
+    mobile=android||/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(!mobile)return void window.open('https://web.whatsapp.com/send?text='+q,'_blank','noopener');
-  let left=false;const gone=()=>{left=true};
-  document.addEventListener('visibilitychange',gone,{once:true});addEventListener('pagehide',gone,{once:true});
-  location.href='whatsapp://send?text='+q;
-  setTimeout(()=>{if(!left&&!document.hidden)location.href='https://wa.me/?text='+q},1600);
+  const web='https://wa.me/?text='+q; // universal link: iPhone opens the app directly; if it is not installed, the web page appears
+  // Android: an intent aimed at the WhatsApp package skips the "open with" chooser; it falls back to the web link by itself
+  const href=android?'intent://send?text='+q+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(web)+';end':web;
+  const a=document.createElement('a'); // a real link tap counts as the user's own action, which the phone requires
+  a.href=href;a.rel='noopener';a.style.display='none';document.body.append(a);a.click();a.remove();
 }
 $('#wa').onclick=()=>{const m=message();m?waOpen(m):$('#copied').textContent=tr('Nothing selected.')};
 $('#sharewa').onclick=()=>waOpen(tr('Hi! I use Zenit to see my whole schedule at a glance: instant schedule clarity for Google Calendar. Try it here: https://easylandx.github.io/cal/'));
@@ -831,6 +843,9 @@ function dropEvent(id){
 function done(ev,wasDemo){
   putEvent(ev);lastMade={id:ev.gid,cal:ev.cal.id,demo:wasDemo};
   $('#undo').hidden=false;render();
+  if(ideasFlow){ // came from the ideas panel: go back to it, with proof the event was added
+    ideasFlow=false;sugAdded={ev,m:lastMade};$('#add').close();showIdeas();return;
+  }
   $('#adone').innerHTML=`<h2>${tr('Added ✓')}</h2><div><span class="dot" style="--c:${esc(ev.cal.color)}"></span><b>${esc(ev.title)}</b></div>
    <div>${short(ev.s)}${ev.allDay?', '+tr('all day'):', '+time(ev.s)+' '+tr('to')+' '+time(ev.e)}</div>
    ${ev.link?`<a href="${esc(ev.link)}" target="_blank" rel="noopener">${tr('Open in Google Calendar')}</a>`:`<small>${tr('Demo event: it stays in Zenit only.')}</small>`}
@@ -995,30 +1010,33 @@ document.addEventListener('pointercancel',()=>{endDrag()});
 document.addEventListener('touchmove',ev=>{if(drag&&drag.on)ev.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',ev=>{if(drag)ev.preventDefault()});
 document.addEventListener('click',ev=>{if(sup){ev.stopPropagation();ev.preventDefault()}},true);
-Object.assign(ES,{"Move":"Mover","Delete":"Eliminar","Drop here to delete":"Suelta aquí para eliminar","Move to day":"Mover al día","Moved to {0}.":"Movido a {0}.","Move undone.":"Movimiento deshecho.","Event deleted.":"Evento eliminado.","Event restored.":"Evento restaurado."});
+Object.assign(ES,{"Added to your calendar":"Añadido a tu calendario","Removed":"Eliminado","Move":"Mover","Delete":"Eliminar","Drop here to delete":"Suelta aquí para eliminar","Move to day":"Mover al día","Moved to {0}.":"Movido a {0}.","Move undone.":"Movimiento deshecho.","Event deleted.":"Evento eliminado.","Event restored.":"Evento restaurado."});
 
-$('#addbtn').onclick=()=>openAdd();
+$('#add').addEventListener('close',()=>{if(ideasFlow){ideasFlow=false;showIdeas()}});
+$('#addbtn').onclick=()=>{ideasFlow=false;openAdd()};
 $('#acreate').onclick=createEvent;
 $('#aquickgo').onclick=quickAdd;
 $('#aquick').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();quickAdd()}};
 $('#aallday').onchange=e=>$('#atimes').hidden=e.target.checked;
 $('#astart').onchange=()=>{const[a,b]=$('#astart').value.split(':').map(Number);if(isNaN(a))return;const t=a*60+b+60;$('#aend').value=t>=1440?'23:59':pad(Math.floor(t/60))+':'+pad(t%60)};
 $('#undo').onclick=()=>undoAdd();
-$('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aundo')undoAdd();if(b.id==='aanother')openAdd();if(b.id==='aideas'||b.id==='aideas2'){$('#add').close();$('#sugbtn').click()}});
+$('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aundo')undoAdd();if(b.id==='aanother')openAdd();if(b.id==='aideas'||b.id==='aideas2'){ideasFlow=false;$('#add').close();$('#sugbtn').click()}});
 /* IDEAS: suggests events by category. It reads which categories your next 7 days already have (matched by words in event
    titles) and fits ideas for the missing ones into your free gaps. All local rules: nothing is sent anywhere. */
 const CATS={
-  health:{n:'Health & fitness',i:'🏃',k:/\b(run|gym|yoga|workout|swim|walk|fitness|pilates|doctor|dentist|physio|cycl|hike|training|corre|gimnasio|nadar|nataci|caminata|m[eé]dico|dentista|fisio|bici|senderismo|entrena)/i,w:[[7,9],[17.5,20]],ideas:[['Easy run',45],['Yoga session',60],['Walk in the park',40],['Gym workout',60],['Swim',45],['Stretch break',20],['Bike ride',60],['Morning stretching',15],['Jog by the river',40],['Strength training',45],['Dance session',45],['Pilates class',50],['Evening walk',30],['Foam rolling',20]]},
-  social:{n:'Friends & social',i:'🥂',k:/\b(dinner|lunch|coffee|drinks|party|birthday|friends|brunch|date|cena|comida|caf[eé]|copas|fiesta|cumplea\w*|amigos?|almuerzo)\b/i,w:[[19,21.5],[12.5,14]],ideas:[['Coffee with a friend',60],['Meal with friends',120],['Call an old friend',30],['Board-game night',150],['Catch-up over a meal',75],['Visit a friend',90],['Go out for a drink',90],['Video call with a friend',30],['Picnic with friends',120],['Game night',120],['Surprise someone with a visit',60],['Join a club meetup',90],['Walk and talk with a friend',60],['Host a dinner',150]]},
-  learn:{n:'Learning',i:'📚',k:/\b(class|course|study|lesson|read|learn|practice|workshop|lecture|language|clase|curso|estudi|lecci|leer|lectura|aprend|taller|idioma)/i,w:[[8,10],[20,22]],ideas:[['Read 30 pages',30],['Language practice',30],['Online course lesson',45],['Try a new recipe',60],['Watch a documentary',60],['Listen to a podcast',30],['Practice an instrument',40],['Watch a TED talk',20],['Learn 10 new words',20],['Take an online class',60],['Read an article in depth',30],['Practice a skill',45],['Take notes on a book',30],['Study a new topic',45]]},
-  family:{n:'Family & home',i:'🏡',k:/\b(family|mom|dad|kids?|school|parents|grand\w*|home|familia|mam[aá]|pap[aá]|hijos?|colegio|padres|abuel\w*|casa)\b/i,w:[[10,12],[17,19]],ideas:[['Family meal',90],['Call the family',30],['Family walk',60],['Family movie time',120],['Plan the weekend together',30],['Cook together',90],['Board games with the family',90],['Family game night',90],['Bake together',90],['Call grandparents',30],['Family bike ride',90],['Look at old photos',45],['Help with homework',45],['Family dinner out',120]]},
-  fun:{n:'Fun & hobbies',i:'🎨',k:/\b(hobby|music|guitar|paint\w*|game|movie|concert|museum|gig|photo\w*|cinema|theat(re|er)|m[uú]sica|guitarra|pintar|juego|pel[ií]cula|concierto|museo|foto\w*|cine|teatro)\b/i,w:[[17,20],[10,13]],ideas:[['Visit a museum',120],['Photo walk',90],['Play music',45],['Cinema',150],['Draw or paint',60],['Write in a journal',30],['Go to a concert',150],['Try a new café',60],['Karaoke night',120],['Visit an exhibition',90],['Watch a favorite film',120],['Do a puzzle',60],['Play video games',60],['Go stargazing',60]]},
-  focus:{n:'Work & focus',i:'🎯',k:/\b(focus|deep work|plan\w*|review|project|deadline|budget|report|standup|meeting|client|call|reuni[oó]n|proyecto|informe|presupuesto|llamada|cliente|revisi[oó]n|planific\w*)\b/i,w:[[9,11],[14,16]],ideas:[['Deep work block',90],['Weekly review',30],['Plan next week',30],['Inbox zero',30],['Tidy your desk',20],['Learn something new for work',45],['Prepare tomorrow’s priorities',20],['Clear your to-do list',45],['Write a status update',20],['Brainstorm ideas',45],['Review goals',30],['Organize files',30],['Prepare a presentation',60],['Focus sprint',50]]},
-  care:{n:'Self-care',i:'🧘',k:/\b(meditat\w*|massage|spa|nap|relax\w*|rest|break|meditar|masaje|siesta|descans\w*|relaj\w*)\b/i,w:[[7,8.5],[20,22]],ideas:[['Meditation',15],['Quiet reading time',30],['Quiet cup of tea',20],['Screen-free hour',60],['Massage',60],['Take a bath',45],['Gentle stretching',20],['Breathing exercises',10],['Walk without phone',30],['Listen to calm music',20],['Skincare routine',20],['Early night',60],['Gratitude journaling',15],['Sit in the sun',20]]},
-  chores:{n:'Errands & chores',i:'🛒',k:/\b(shop\w*|grocer\w*|clean\w*|laundry|errands?|bank|pharmacy|repair|meal prep|compra\w*|limpi\w*|colada|recados?|banco|farmacia|reparar)\b/i,w:[[10,12],[17,19]],ideas:[['Grocery run',45],['Meal prep',90],['Tidy up',30],['Laundry',40],['Pay bills',20],['Declutter a drawer',30],['Water the plants',15],['Clean the kitchen',40],['Change the bedsheets',20],['Organize the closet',60],['Take out the recycling',15],['Fix something at home',45],['Plan the week’s meals',30],['Return a package',30]]}
+  health:{c:'#2b8a3e',n:'Health & fitness',i:'🏃',k:/\b(run|gym|yoga|workout|swim|walk|fitness|pilates|doctor|dentist|physio|cycl|hike|training|corre|gimnasio|nadar|nataci|caminata|m[eé]dico|dentista|fisio|bici|senderismo|entrena)/i,w:[[7,9],[17.5,20]],ideas:[['Easy run',45],['Yoga session',60],['Walk in the park',40],['Gym workout',60],['Swim',45],['Stretch break',20],['Bike ride',60],['Morning stretching',15],['Jog by the river',40],['Strength training',45],['Dance session',45],['Pilates class',50],['Evening walk',30],['Foam rolling',20]]},
+  social:{c:'#d6336c',n:'Friends & social',i:'🥂',k:/\b(dinner|lunch|coffee|drinks|party|birthday|friends|brunch|date|cena|comida|caf[eé]|copas|fiesta|cumplea\w*|amigos?|almuerzo)\b/i,w:[[19,21.5],[12.5,14]],ideas:[['Coffee with a friend',60],['Meal with friends',120],['Call an old friend',30],['Board-game night',150],['Catch-up over a meal',75],['Visit a friend',90],['Go out for a drink',90],['Video call with a friend',30],['Picnic with friends',120],['Game night',120],['Surprise someone with a visit',60],['Join a club meetup',90],['Walk and talk with a friend',60],['Host a dinner',150]]},
+  learn:{c:'#1971c2',n:'Learning',i:'📚',k:/\b(class|course|study|lesson|read|learn|practice|workshop|lecture|language|clase|curso|estudi|lecci|leer|lectura|aprend|taller|idioma)/i,w:[[8,10],[20,22]],ideas:[['Read 30 pages',30],['Language practice',30],['Online course lesson',45],['Try a new recipe',60],['Watch a documentary',60],['Listen to a podcast',30],['Practice an instrument',40],['Watch a TED talk',20],['Learn 10 new words',20],['Take an online class',60],['Read an article in depth',30],['Practice a skill',45],['Take notes on a book',30],['Study a new topic',45]]},
+  family:{c:'#d9480f',n:'Family & home',i:'🏡',k:/\b(family|mom|dad|kids?|school|parents|grand\w*|home|familia|mam[aá]|pap[aá]|hijos?|colegio|padres|abuel\w*|casa)\b/i,w:[[10,12],[17,19]],ideas:[['Family meal',90],['Call the family',30],['Family walk',60],['Family movie time',120],['Plan the weekend together',30],['Cook together',90],['Board games with the family',90],['Family game night',90],['Bake together',90],['Call grandparents',30],['Family bike ride',90],['Look at old photos',45],['Help with homework',45],['Family dinner out',120]]},
+  fun:{c:'#b36b00',n:'Fun & hobbies',i:'🎨',k:/\b(hobby|music|guitar|paint\w*|game|movie|concert|museum|gig|photo\w*|cinema|theat(re|er)|m[uú]sica|guitarra|pintar|juego|pel[ií]cula|concierto|museo|foto\w*|cine|teatro)\b/i,w:[[17,20],[10,13]],ideas:[['Visit a museum',120],['Photo walk',90],['Play music',45],['Cinema',150],['Draw or paint',60],['Write in a journal',30],['Go to a concert',150],['Try a new café',60],['Karaoke night',120],['Visit an exhibition',90],['Watch a favorite film',120],['Do a puzzle',60],['Play video games',60],['Go stargazing',60]]},
+  focus:{c:'#0b7285',n:'Work & focus',i:'🎯',k:/\b(focus|deep work|plan\w*|review|project|deadline|budget|report|standup|meeting|client|call|reuni[oó]n|proyecto|informe|presupuesto|llamada|cliente|revisi[oó]n|planific\w*)\b/i,w:[[9,11],[14,16]],ideas:[['Deep work block',90],['Weekly review',30],['Plan next week',30],['Inbox zero',30],['Tidy your desk',20],['Learn something new for work',45],['Prepare tomorrow’s priorities',20],['Clear your to-do list',45],['Write a status update',20],['Brainstorm ideas',45],['Review goals',30],['Organize files',30],['Prepare a presentation',60],['Focus sprint',50]]},
+  care:{c:'#7048e8',n:'Self-care',i:'🧘',k:/\b(meditat\w*|massage|spa|nap|relax\w*|rest|break|meditar|masaje|siesta|descans\w*|relaj\w*)\b/i,w:[[7,8.5],[20,22]],ideas:[['Meditation',15],['Quiet reading time',30],['Quiet cup of tea',20],['Screen-free hour',60],['Massage',60],['Take a bath',45],['Gentle stretching',20],['Breathing exercises',10],['Walk without phone',30],['Listen to calm music',20],['Skincare routine',20],['Early night',60],['Gratitude journaling',15],['Sit in the sun',20]]},
+  chores:{c:'#495057',n:'Errands & chores',i:'🛒',k:/\b(shop\w*|grocer\w*|clean\w*|laundry|errands?|bank|pharmacy|repair|meal prep|compra\w*|limpi\w*|colada|recados?|banco|farmacia|reparar)\b/i,w:[[10,12],[17,19]],ideas:[['Grocery run',45],['Meal prep',90],['Tidy up',30],['Laundry',40],['Pay bills',20],['Declutter a drawer',30],['Water the plants',15],['Clean the kitchen',40],['Change the bedsheets',20],['Organize the closet',60],['Take out the recycling',15],['Fix something at home',45],['Plan the week’s meals',30],['Return a package',30]]}
 };
 const catOf=e=>Object.keys(CATS).find(k=>CATS[k].k.test(e.title+' '+e.loc));
+var ideasFlow=false,ideasCat=null,sugAdded=null;
 let sugSel=null,sugSeed=0,sugs=[];
+function showIdeas(){drawSug();if(!$('#sug').open)$('#sug').showModal()}
 function findSlot(d,[a,b],mins,busy){
   const at=h=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
   const now=new Date,lim=+at(b),need=mins*6e4;let cur=at(a);
@@ -1047,11 +1065,13 @@ function drawSug(){
       if(found){sugs.push(found);taken.push(found)}
     }
   });
+  const sa=sugAdded,sc=sa&&CATS[ideasCat];
+  $('#sugdone').innerHTML=sa?`<div class="sgc" style="--cc:${sc?sc.c:'#2b8a3e'}"><span><b>${sa.removed?'↩ '+esc(tr('Removed')):'✓ '+esc(tr('Added to your calendar'))}: ${esc(sa.ev.title)}</b><small>${short(sa.ev.s)}, ${time(sa.ev.s)} ${tr('to')} ${time(sa.ev.e)}</small></span>${sa.removed?'':`<button type="button" id="sugun" title="${esc(tr('Remove this event again'))}">${tr('Undo')}</button>`}</div>`:'';
   $('#sugcats').innerHTML=Object.entries(CATS).map(([k,c])=>{const n=count[k]||0;
-    return`<button type="button" class="cat ${sugSel.has(k)?'on':''}" data-cat="${k}" aria-pressed="${sugSel.has(k)}" title="${esc(tr(sugSel.has(k)?'Remove {0} ideas':'Add {0} ideas',tr(c.n)))}"><span>${c.i} ${esc(tr(c.n))}</span><span class="bar"><i style="width:${Math.min(n,4)*25}%"></i></span><small>${n?tr('{0} this week',n):tr('nothing yet')}</small></button>`}).join('');
+    return`<button type="button" class="cat ${sugSel.has(k)?'on':''}" style="--cc:${c.c}" data-cat="${k}" aria-pressed="${sugSel.has(k)}" title="${esc(tr(sugSel.has(k)?'Remove {0} ideas':'Add {0} ideas',tr(c.n)))}"><span>${c.i} ${esc(tr(c.n))}</span><span class="bar"><i style="width:${Math.min(n,4)*25}%"></i></span><small>${n?tr('{0} this week',n):tr('nothing yet')}</small></button>`}).join('');
   $('#sugout').innerHTML=sugs.length?[...sugSel].map(k=>{
     const items=sugs.map((g,i)=>[g,i]).filter(([g])=>g.k===k);
-    return items.length?`<h3><span>${CATS[k].i} ${esc(tr(CATS[k].n))}</span><span>${items.length}</span></h3>`+items.map(([g,i])=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} ${tr('to')} ${time(g.e)}</small></span><button type="button" data-sg="${i}" title="${tr('Review and add this event')}">${tr('Add')}</button></div>`).join(''):''}).join(''):'<p>'+tr('Pick a category above. If nothing shows, there is no free gap that fits this week.')+'</p>';
+    return items.length?`<h3><span><span class="dot" style="--c:${CATS[k].c}"></span>${CATS[k].i} ${esc(tr(CATS[k].n))}</span><span>${items.length}</span></h3>`+items.map(([g,i])=>`<div class="sgc" style="--cc:${CATS[g.k].c}"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} ${tr('to')} ${time(g.e)}</small></span><button type="button" data-sg="${i}" title="${tr('Review and add this event')}">${tr('Add')}</button></div>`).join(''):''}).join(''):'<p>'+tr('Pick a category above. If nothing shows, there is no free gap that fits this week.')+'</p>';
 }
 
 /* FILL MY WEEK: picks up to 2 random ideas per day for the next 7 days (different categories, inside free gaps),
@@ -1092,7 +1112,7 @@ async function fillWeek(){
   lastBatch=made;
   if(!made.length){out.innerHTML='';return}
   render();
-  out.innerHTML=`<h3><span>${esc(tr('Added {0} ideas to your week ✓',made.length))}</span></h3>`+made.map(({g})=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} ${tr('to')} ${time(g.e)}</small></span></div>`).join('')
+  out.innerHTML=`<h3><span>${esc(tr('Added {0} ideas to your week ✓',made.length))}</span></h3>`+made.map(({g})=>`<div class="sgc" style="--cc:${CATS[g.k].c}"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} ${tr('to')} ${time(g.e)}</small></span></div>`).join('')
     +`<div class="row"><button id="sugundo" type="button" class="on" title="${tr('Remove all the ideas just added')}">${tr('Undo all')}</button></div>`;
 }
 async function undoBatch(){
@@ -1100,17 +1120,18 @@ async function undoBatch(){
   for(const x of lastBatch){if(await undoAdd(x.m))n++}
   lastBatch=[];$('#sugout').innerHTML='';say(tr('Removed {0} ideas.',n));
 }
-$('#sugbtn').onclick=()=>{if(!demo&&!token&&!data.cals.length)return needConnect();drawSug();$('#sug').showModal()};
+$('#sugbtn').onclick=()=>{if(!demo&&!token&&!data.cals.length)return needConnect();sugAdded=null;drawSug();$('#sug').showModal()};
 $('#sug').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cat){sugSel.has(b.dataset.cat)?sugSel.delete(b.dataset.cat):sugSel.add(b.dataset.cat);drawSug()}
   if(b.id==='sugshuf'){sugSeed++;drawSug()}
   if(b.id==='sugrand')fillWeek();
   if(b.id==='sugundo')undoBatch();
+  if(b.id==='sugun'&&sugAdded&&!sugAdded.removed){const a=sugAdded;undoAdd(a.m).then(ok=>{if(ok)sugAdded={...a,removed:true};drawSug();if(!$('#sug').open)$('#sug').showModal()})}
   if(b.id==='sugneg'){sugSel=null;drawSug()}
   if(b.dataset.sg!=null){
     if(!demo&&!token)return needConnect();
-    const g=sugs[+b.dataset.sg];$('#sug').close();openAdd('',{title:g.title,s:g.s,e:g.e});
+    const g=sugs[+b.dataset.sg];$('#sug').close();sugAdded=null;openAdd('',{title:g.title,s:g.s,e:g.e});ideasFlow=$('#add').open;ideasCat=g.k;if(!ideasFlow)showIdeas();
   }
 });
 /* CLOCK: flip-style time beside the date (24h, local time). Click opens the full clock page. */
