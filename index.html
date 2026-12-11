@@ -37,7 +37,7 @@ h1{font-size:26px;letter-spacing:-.03em}#date{color:var(--mute);padding-left:6px
 #msg:empty{display:none}#msg{color:var(--now)}
 #stats{display:flex;flex-wrap:wrap;gap:6px 32px;border-block:1px solid var(--line);padding:10px 2px;color:var(--mute)}
 #stats b{color:var(--ink);font-size:18px;margin-right:6px}
-main{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:16px}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;overflow:auto}
 h2{font-size:19px;margin-bottom:8px}h3{font-size:12px;color:var(--mute);margin:18px 0 4px;display:flex;justify-content:space-between;gap:8px}
 .ev{display:grid;grid-template-columns:62px 1fr;gap:10px;width:100%;text-align:left;border:0;border-radius:8px;background:none;padding:9px 8px;position:relative}
@@ -64,7 +64,7 @@ h1{color:#8b3ffc}button.on,#connect,#yearbtn{background:linear-gradient(100deg,#
 #stats{border:0;padding:0;gap:10px}#stats span{flex:1;min-width:190px;padding:10px 16px;border-radius:14px;background:#ffe27a;color:#3b2d00}
 #stats span:nth-child(2){background:#9ff0d6}#stats span:nth-child(3){background:#ffc2da}#stats b{color:inherit}
 section{--a:#e8357a;background:color-mix(in srgb,var(--a) 9%,var(--card));border-top:6px solid var(--a)}
-section:nth-child(2){--a:#8b3ffc}section:nth-child(3){--a:#0fa3a3}h2{color:var(--a,#8b3ffc)}
+section:nth-child(2){--a:#f08c00}section:nth-child(3){--a:#8b3ffc}section:nth-child(4){--a:#0fa3a3}h2{color:var(--a,#8b3ffc)}
 .ev{background:color-mix(in srgb,var(--c) 13%,var(--card));margin-bottom:6px}.ev.hit{background:color-mix(in srgb,var(--c) 40%,var(--card))}
 .empty{text-align:center}.empty:before{content:"🌴";display:block;font-size:48px}
 @media(max-width:820px){main{height:auto}}
@@ -163,8 +163,8 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
 <div id="msg" role="status"></div>
 <button id="undo" type="button" hidden title="Remove the event you just added">Undo last added event</button>
 <div id="stats"></div>
-<nav class="row" id="tabs"><button data-t="0" class="on" title="Show today">Today</button><button data-t="1" title="Show this week">This Week</button><button data-t="2" title="Show this month">This Month</button></nav>
-<main><section class="show"></section><section></section><section></section></main>
+<nav class="row" id="tabs"><button data-t="0" class="on" title="Show today">Today</button><button data-t="1" title="Show tomorrow">Tomorrow</button><button data-t="2" title="Show this week">This Week</button><button data-t="3" title="Show this month">This Month</button></nav>
+<main><section class="show"></section><section></section><section></section><section></section></main>
 <dialog id="year" aria-label="Year view"></dialog>
 <dialog id="free" aria-label="Free time">
  <button title="Close this window" onclick="this.closest('dialog').close()">Close</button><h2>Free time, next 7 days</h2>
@@ -184,7 +184,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
   <li><b>Connect Google Calendar</b>: read-only sign-in by default. Zenit only asks for permission to add events if you tap Add event and approve it.</li>
   <li><b>Ideas</b>: shows which categories (health, friends, learning, family…) your week lacks and suggests events in your free gaps. Tap Add to review one. In the chat, type “ideas”.</li>
   <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”. In the chat just write “dentist Friday 5pm” (the word “add” is optional, and Spanish works too: “comida mañana a las 14:30”) and Zenit creates it right away, no form. Undo removes what you just added.</li>
-  <li><b>Today / This Week / This Month</b>: three live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
+  <li><b>Today / Tomorrow / This Week / This Month</b>: four live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
   <li><b>Calendar pills</b>: tap a colored pill to hide or show a whole calendar.</li>
   <li><b>Search and keyword highlight</b>: filter events, or highlight a word and dim the rest.</li>
   <li><b>Year view</b>: all 12 months with colored days. Tap a day to see its events.</li>
@@ -386,13 +386,17 @@ function render(){
   const col=document.querySelectorAll('section');
   col[0].innerHTML='<h2>Today</h2>'+html+(today.length?'':none('Nothing scheduled today.'));
 
+  const tmr=all.filter(e=>on(e,t1,day(t1,1)));let th='';
+  for(const e of tmr)th+=row(e,range(e));
+  col[1].innerHTML='<h2>Tomorrow</h2>'+th+(tmr.length?'':none('Nothing scheduled tomorrow.'));
+
   let week='',best=null;
   for(let d=t0;d<wEnd;d=day(d,1)){
     const list=all.filter(e=>on(e,d,day(d,1))),h=busy(list,d,day(d,1));
     if(list.length&&(!best||h>best.h||(h===best.h&&list.length>best.n)))best={d,h,n:list.length};
-    if(d>t0&&list.length)week+=`<h3><span>${+d===+t1?'Tomorrow · ':''}${short(d)}</span><span>${list.length} event${list.length>1?'s':''}</span></h3>`+list.map(e=>row(e,range(e))).join('');
+    if(d>t1&&list.length)week+=`<h3><span>${short(d)}</span><span>${list.length} event${list.length>1?'s':''}</span></h3>`+list.map(e=>row(e,range(e))).join('');
   }
-  col[1].innerHTML='<h2>This Week</h2>'+(week||none('Nothing else this week.'));
+  col[2].innerHTML='<h2>This Week</h2>'+(week||none('Nothing else this week.'));
 
   const month=all.filter(e=>e.e>now&&e.s<mEnd);let out='',group=0;
   for(const e of month){
@@ -400,7 +404,7 @@ function render(){
     if(w!==group){group=w;out+=`<h3>Week of ${fmt(monday(d),{month:'short',day:'numeric'})}</h3>`}
     out+=row(e,fmt(d,{weekday:'short'})+' '+d.getDate()+(e.allDay?'':'<br>'+time(e.s)));
   }
-  col[2].innerHTML='<h2>This Month</h2>'+(out||none('Nothing left this month.'));
+  col[3].innerHTML='<h2>This Month</h2>'+(out||none('Nothing left this month.'));
 
   $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>scheduled today</span><span><b>${best?fmt(best.d,{weekday:'long'}):'None'}</b>busiest day left this week</span><span><b>${month.length}</b>events left this month</span>`;
 
