@@ -111,6 +111,14 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
 #addbtn{background:#2f9e6f;color:#fff;border:0;font-weight:600}#addbtn:hover{background:#25805a}
 #undo{align-self:flex-start}
 #aerr{color:var(--now)}
+#sugbtn{background:#8b3ffc;color:#fff;border:0;font-weight:600}#sugbtn:hover{background:#7126e0}
+#sugcats,#sugout{display:grid;gap:8px}
+.cat{display:grid;grid-template-columns:1fr 64px auto;gap:10px;align-items:center;width:100%;text-align:left;border-radius:14px}
+.cat small{opacity:.8;min-width:78px;text-align:right}
+.bar{height:6px;border-radius:9px;background:var(--line)}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(100deg,#8b3ffc,#e8357a)}
+.cat.on .bar{background:#fff4}.cat.on .bar i{background:#fff}
+.sgc{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sgc small{display:block;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -126,6 +134,7 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
  <button id="refresh" title="Reload your latest events from Google Calendar">Refresh</button><button id="demo" title="Try Zenit with sample events, no sign-in needed">Demo Mode</button>
  <button id="theme" title="Switch between light and dark mode">Dark</button><button id="freebtn" title="Find free gaps in the next 7 days and share them">Free time</button><button id="install" title="Add Zenit to your home screen like a real app">Install</button><button id="yearbtn" title="See all 12 months at once, colored by calendar">Year view</button><button id="gear" title="Settings: Google Client ID and saved data">Settings</button>
  <button id="askbtn" title="Ask for early access with your Google email">Request access</button>
+ <button id="sugbtn" title="Get event ideas for the categories your week is missing">✨ Ideas</button>
  <button id="addbtn" title="Add an event to your calendar. Zenit asks for permission the first time">+ Add event</button>
  <button id="connect" title="Sign in with Google (read-only by default). Click again to disconnect">Connect Google Calendar</button>
 </header>
@@ -164,6 +173,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <p>Zenit turns your Google Calendar into one colorful, friendly screen. Today, this week, this month and the whole year, all at a glance, plus a chat assistant that answers in plain words.</p>
  <div><h3>What you can do</h3><ul>
   <li><b>Connect Google Calendar</b>: read-only sign-in by default. Zenit only asks for permission to add events if you tap Add event and approve it.</li>
+  <li><b>Ideas</b>: shows which categories (health, friends, learning, family…) your week lacks and suggests events in your free gaps. Tap Add to review one. In the chat, type “ideas”.</li>
   <li><b>Add event</b>: create an event in your real Google Calendar (or in Demo Mode, just here). Type a sentence like “Lunch with Ana Tuesday 2pm”, or in the chat start with “add”. Undo removes what you just added.</li>
   <li><b>Today / This Week / This Month</b>: three live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
   <li><b>Calendar pills</b>: tap a colored pill to hide or show a whole calendar.</li>
@@ -191,6 +201,13 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <small>Only used to give you access to Zenit.</small>
  <div class="row"><button class="on" id="askgo" title="Send your access request">Send request</button><button title="Close this window" onclick="ask.close()">Close</button></div>
  <div id="askmsg" role="status"></div>
+</dialog>
+<dialog id="sug" aria-label="Event ideas">
+ <div class="row"><h2 style="margin-right:auto">✨ Ideas for your week</h2><button type="button" title="Close this window" onclick="sug.close()">Close</button></div>
+ <small>Zenit checks what your next 7 days are missing and fits ideas into your free gaps. Choose categories, then tap Add to review an idea before it is created.</small>
+ <div id="sugcats"></div>
+ <div class="row"><button id="sugneg" type="button" title="Select the categories your week has least of">Pick what is missing</button><button id="sugshuf" type="button" title="Show different ideas and times">🎲 Shuffle ideas</button></div>
+ <div id="sugout"></div>
 </dialog>
 <dialog id="add" aria-label="Add event">
  <div id="aform">
@@ -567,7 +584,7 @@ async function gwrite(path,method,body,params){
   }
   return j;
 }
-function openAdd(text=''){
+function openAdd(text='',pre){
   if(!demo&&!token)return say('Connect Google Calendar first, or try Demo Mode.');
   const cals=addCals();
   if(!cals.length)return say('No calendar you can add to was found. Press Refresh and try again.');
@@ -576,6 +593,7 @@ function openAdd(text=''){
   const prim=cals.find(c=>c.primary);if(prim)$('#acal').value=prim.id;
   $('#atitle').value=demo?text:'';$('#aquick').value=demo?'':text;
   $('#adate').value=ymd(s);$('#astart').value=hm(s);$('#aend').value=e.getDate()===s.getDate()?hm(e):'23:59';
+  if(pre){$('#atitle').value=pre.title;$('#aquick').value='';$('#adate').value=ymd(pre.s);$('#astart').value=hm(pre.s);$('#aend').value=hm(pre.e)}
   $('#aallday').checked=false;$('#atimes').hidden=false;$('#aloc').value=$('#anotes').value='';$('#ameet').checked=false;
   $('#aquickrow').hidden=$('#ameetrow').hidden=demo;
   $('#anote').textContent=demo?'Demo Mode: this stays in Zenit and is never sent to Google.':canWrite?'The event will be added to your Google Calendar.':'First time: Google will ask you to allow adding events. Zenit only adds events you create here, and Undo removes them.';
@@ -658,6 +676,60 @@ $('#aallday').onchange=e=>$('#atimes').hidden=e.target.checked;
 $('#astart').onchange=()=>{const[a,b]=$('#astart').value.split(':').map(Number);if(isNaN(a))return;const t=a*60+b+60;$('#aend').value=t>=1440?'23:59':pad(Math.floor(t/60))+':'+pad(t%60)};
 $('#undo').onclick=undoAdd;
 $('#add').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='aundo')undoAdd();if(b.id==='aanother')openAdd()});
+/* IDEAS: suggests events by category. It reads which categories your next 7 days already have (matched by words in event
+   titles) and fits ideas for the missing ones into your free gaps. All local rules: nothing is sent anywhere. */
+const CATS={
+  health:{n:'Health & fitness',i:'🏃',k:/\b(run|gym|yoga|workout|swim|walk|fitness|pilates|doctor|dentist|physio|cycl|hike|training)/i,w:[[7,9],[17.5,20]],ideas:[['Easy run',45],['Yoga session',60],['Walk in the park',40],['Gym workout',60],['Swim',45],['Stretch break',20]]},
+  social:{n:'Friends & social',i:'🥂',k:/\b(dinner|lunch|coffee|drinks|party|birthday|friends|brunch|date)\b/i,w:[[19,21.5],[12.5,14]],ideas:[['Coffee with a friend',60],['Meal with friends',120],['Call an old friend',30],['Board-game night',150],['Catch-up over a meal',75]]},
+  learn:{n:'Learning',i:'📚',k:/\b(class|course|study|lesson|read|learn|practice|workshop|lecture|language)/i,w:[[8,10],[20,22]],ideas:[['Read 30 pages',30],['Language practice',30],['Online course lesson',45],['Try a new recipe',60],['Watch a documentary',60]]},
+  family:{n:'Family & home',i:'🏡',k:/\b(family|mom|dad|kids?|school|parents|grand\w*|home)\b/i,w:[[10,12],[17,19]],ideas:[['Family meal',90],['Call the family',30],['Family walk',60],['Family movie time',120],['Plan the weekend together',30]]},
+  fun:{n:'Fun & hobbies',i:'🎨',k:/\b(hobby|music|guitar|paint\w*|game|movie|concert|museum|gig|photo\w*|cinema|theat(re|er))\b/i,w:[[17,20],[10,13]],ideas:[['Visit a museum',120],['Photo walk',90],['Play music',45],['Cinema',150],['Draw or paint',60]]},
+  focus:{n:'Work & focus',i:'🎯',k:/\b(focus|deep work|plan\w*|review|project|deadline|budget|report|standup|meeting|client|call)\b/i,w:[[9,11],[14,16]],ideas:[['Deep work block',90],['Weekly review',30],['Plan next week',30],['Inbox zero',30]]},
+  care:{n:'Self-care',i:'🧘',k:/\b(meditat\w*|massage|spa|nap|relax\w*|rest|break)\b/i,w:[[7,8.5],[20,22]],ideas:[['Meditation',15],['Quiet reading time',30],['Quiet cup of tea',20],['Screen-free hour',60],['Massage',60]]},
+  chores:{n:'Errands & chores',i:'🛒',k:/\b(shop\w*|grocer\w*|clean\w*|laundry|errands?|bank|pharmacy|repair|meal prep)\b/i,w:[[10,12],[17,19]],ideas:[['Grocery run',45],['Meal prep',90],['Tidy up',30],['Laundry',40],['Pay bills',20]]}
+};
+const catOf=e=>Object.keys(CATS).find(k=>CATS[k].k.test(e.title+' '+e.loc));
+let sugSel=null,sugSeed=0,sugs=[];
+function findSlot(d,[a,b],mins,busy){
+  const at=h=>{const x=new Date(d);x.setHours(Math.floor(h),Math.round(h%1*60),0,0);return x};
+  const now=new Date,lim=+at(b),need=mins*6e4;let cur=at(a);
+  if(cur<now)cur=new Date(Math.ceil(+now/9e5)*9e5);
+  for(const e of busy.filter(e=>e.e>cur&&e.s<lim).sort((x,y)=>x.s-y.s)){
+    if(e.s-cur>=need&&+cur+need<=lim)return cur;
+    if(e.e>cur)cur=new Date(Math.ceil(+e.e/9e5)*9e5);
+  }
+  return +cur+need<=lim?cur:null;
+}
+function drawSug(){
+  const now=new Date,t0=day(now),count={};
+  for(const e of data.events.filter(e=>!hidden.has(e.cal.id)&&on(e,t0,day(t0,7)))){const k=catOf(e);if(k)count[k]=(count[k]||0)+1}
+  if(!sugSel)sugSel=new Set(Object.keys(CATS).sort((a,b)=>(count[a]||0)-(count[b]||0)).slice(0,3));
+  sugs=[];const used=new Set,taken=[];
+  [...sugSel].forEach((k,n)=>{
+    const c=CATS[k],[title,mins]=c.ideas[(sugSeed+n)%c.ideas.length];let found=null;
+    for(const pass of[0,1])for(let i=0;i<7&&!found;i++){
+      const d=day(now,(i+n+sugSeed)%7);if(!pass&&used.has(+d))continue;
+      const busy=data.events.filter(e=>!e.allDay&&!e.free&&!hidden.has(e.cal.id)&&on(e,d,day(d,1))).concat(taken);
+      for(const w of c.w){const s=findSlot(d,w,mins,busy);if(s){found={k,title,s,e:new Date(+s+mins*6e4)};break}}
+      if(found)used.add(+d);
+    }
+    if(found){sugs.push(found);taken.push(found)}
+  });
+  $('#sugcats').innerHTML=Object.entries(CATS).map(([k,c])=>{const n=count[k]||0;
+    return`<button type="button" class="cat ${sugSel.has(k)?'on':''}" data-cat="${k}" aria-pressed="${sugSel.has(k)}" title="${sugSel.has(k)?'Remove':'Add'} ${esc(c.n)} ideas"><span>${c.i} ${c.n}</span><span class="bar"><i style="width:${Math.min(n,4)*25}%"></i></span><small>${n?n+' this week':'nothing yet'}</small></button>`}).join('');
+  $('#sugout').innerHTML=sugs.length?sugs.map((g,i)=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} to ${time(g.e)}</small></span><button type="button" data-sg="${i}" title="Review and add this event">Add</button></div>`).join(''):'<p>Pick a category above. If nothing shows, there is no free gap that fits this week.</p>';
+}
+$('#sugbtn').onclick=()=>{if(!data.cals.length)return say('Connect Google Calendar or try Demo Mode first.');drawSug();$('#sug').showModal()};
+$('#sug').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cat){sugSel.has(b.dataset.cat)?sugSel.delete(b.dataset.cat):sugSel.add(b.dataset.cat);drawSug()}
+  if(b.id==='sugshuf'){sugSeed++;drawSug()}
+  if(b.id==='sugneg'){sugSel=null;drawSug()}
+  if(b.dataset.sg!=null){
+    if(!demo&&!token)return say('Connect Google Calendar to add events.');
+    const g=sugs[+b.dataset.sg];$('#sug').close();openAdd('',{title:g.title,s:g.s,e:g.e});
+  }
+});
 /* ZENIT CHAT: talks to the Cloudflare worker "cal" (Pollinations). Only a compact text digest of your events is sent, never the Google token. */
 const CHAT_URL='https://cal.paniaguai.workers.dev'; // change to your worker URL
 let chatMsgs=[],chatKey='',chatGen=0,chatBusy=false,cy={y:0,at:0,events:[]};
@@ -718,6 +790,7 @@ function chatSync(){ // starts a fresh conversation (with a greeting) whenever t
 function chatSend(t){
   t=t.trim();if(!t||chatBusy)return;
   if(chatKey==='none'){cadd('user',t);return void cadd('bot','Connect Google Calendar or turn on Demo Mode first, then ask me anything about your events.')}
+  if(/^(suggest|ideas?|inspire me|surprise me)\b/i.test(t)){cadd('user',t);cadd('bot','Here are ideas that fit your free gaps this week.');return void $('#sugbtn').click()}
   if(/^(add|create|schedule|new event)\b(?!\s+(up|together)\b)/i.test(t)){
     cadd('user',t);cadd('bot','Opening the add-event form. Check the details, then press '+(demo?'Create event.':'Quick add or Create event.'));
     return void openAdd(t.replace(/^(add|create|schedule)\s+(an?\s+)?(new\s+)?(event\s+)?/i,'').replace(/^new event\s*/i,''));
