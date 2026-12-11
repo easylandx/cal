@@ -143,6 +143,8 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <h2>Settings</h2>
  <label>Google OAuth Client ID<input id="cid" spellcheck="false"></label>
  <p>Saved only in this browser. Leave empty to use the default.</p>
+ <p>Your calendar is also saved in this browser so it shows after a reload. On a shared device, forget it when you finish.</p>
+ <button id="forget">Forget saved calendar</button>
  <div class="row"><button id="save">Save Client ID</button><button onclick="settings.close()">Close</button></div>
 </dialog>
 <script>
@@ -150,8 +152,9 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  1. "Connect" asks Google Identity Services (GIS) for an access token in a Google popup.
  2. GIS returns a short-lived token (about 1 hour) with read-only calendar scope.
  3. The token lives only in the `token` variable. It is never stored, so a reload signs you out here.
+    Your calendars and this year's events ARE saved in localStorage, so they still show after a reload.
  4. Each API call sends it as "Authorization: Bearer <token>" directly to googleapis.com.
- 5. "Disconnect" revokes the token. localStorage holds only Client ID, theme and hidden calendars. */
+ 5. "Disconnect" revokes the token and deletes the saved calendar. */
 const CLIENT_ID='521339335244-qdf2p36gf3nvsl4eke6bvusgcpinsg09.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/calendar.readonly';
 const API='https://www.googleapis.com/calendar/v3/';
@@ -172,6 +175,28 @@ const on=(e,a,b)=>e.s<b&&(e.e>a||e.s>=a);
 const plain=h=>new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>|<\/(p|li|div)>/gi,'$&\n'),'text/html').body.textContent.trim();
 const say=t=>$('#msg').textContent=t||'';
 
+/* Saved copy of the calendar, kept in this browser until Disconnect or "Forget saved calendar". */
+const SAVED='zenit-cal';let savedAt=0;
+function saveCal(){
+  savedAt=Date.now();
+  const pack=lean=>JSON.stringify({at:savedAt,cals:real.cals,events:real.events.map(e=>({...e,cal:e.cal.id,s:+e.s,e:+e.e,desc:lean?'':e.desc.slice(0,1000),att:lean?[]:e.att.slice(0,30)}))});
+  for(const lean of[false,true])try{localStorage.setItem(SAVED,pack(lean));return true}catch{} // if storage is full, retry without descriptions and attendees
+  forgetCal();return false;
+}
+function forgetCal(){try{localStorage.removeItem(SAVED)}catch{}savedAt=0}
+function restoreCal(){
+  try{
+    const j=JSON.parse(store.get(SAVED));if(!j?.cals?.length)return;
+    const byId=new Map(j.cals.map(c=>[c.id,c]));
+    const events=j.events.map(e=>({...e,cal:byId.get(e.cal),s:new Date(e.s),e:new Date(e.e)})).filter(e=>e.cal);
+    real={cals:j.cals,events};data=real;savedAt=j.at;
+    const y=new Date(savedAt).getFullYear();yc={[y]:events};cy={y,at:0,events};
+  }catch{forgetCal()}
+}
+const savedWhen=()=>short(new Date(savedAt))+', '+time(new Date(savedAt));
+const savedNote=()=>!token&&savedAt?'Showing your saved calendar from '+savedWhen()+'. Connect to update it.':'';
+function clearReal(){loadId++;forgetCal();real={cals:[],events:[]};yc={};cy={y:0,at:0,events:[]};pick=null;yerr='';setDemo(false)}
+
 async function api(path,params){
   let items=[],page='';
   do{
@@ -190,18 +215,21 @@ function parse(v,cal){
 async function load(){
   if(!token)return;
   const id=++loadId,now=new Date;say('Loading your calendars…');
-  // Through month end; extended to Sunday when the week crosses into next month.
-  const end=new Date(Math.max(new Date(now.getFullYear(),now.getMonth()+1,1),day(monday(now),7),day(now,7)));
+  // The whole year, so the saved copy covers it; extended a week into January at year end.
+  const y=now.getFullYear(),end=new Date(Math.max(new Date(y+1,0,1),day(now,7)));
   try{
     const cals=(await api('users/me/calendarList')).filter(c=>c.selected||c.primary)
       .map(c=>({id:c.id,name:c.summaryOverride||c.summary,color:c.backgroundColor||'#777'}));
     const res=await Promise.allSettled(cals.map(c=>api('calendars/'+encodeURIComponent(c.id)+'/events',
-      {timeMin:day(now).toISOString(),timeMax:end.toISOString(),singleEvents:true,orderBy:'startTime',maxResults:2500})));
+      {timeMin:new Date(y,0,1).toISOString(),timeMax:end.toISOString(),singleEvents:true,orderBy:'startTime',maxResults:2500})));
     if(id!==loadId||!token)return;
     const events=res.flatMap((r,i)=>r.status==='fulfilled'?r.value.filter(v=>v.status!=='cancelled'&&!v.attendees?.some(a=>a.self&&a.responseStatus==='declined')).map(v=>parse(v,cals[i])):[]);
-    real={cals,events};yc={};if(!demo)data=real;
-    const bad=cals.filter((c,i)=>res[i].status==='rejected').map(c=>c.name);
-    say(bad.length?'Could not load: '+bad.join(', ')+'. Press Refresh to retry.':'');render();
+    const failed=cals.filter((c,i)=>res[i].status==='rejected'),bad=failed.map(c=>c.name);
+    // A calendar that failed keeps its previously saved events.
+    for(const c of failed)events.push(...real.events.filter(e=>e.cal.id===c.id).map(e=>({...e,cal:c})));
+    real={cals,events};yc={[y]:events};cy={y,at:Date.now(),events};if(!demo)data=real;
+    const kept=saveCal();
+    say(bad.length?'Could not load: '+bad.join(', ')+'. Press Refresh to retry.':kept?'':'Your browser would not save the calendar (storage full or blocked).');render();
   }catch(e){say(e.message)}
 }
 function sample(){
@@ -265,7 +293,7 @@ function render(){
   $('#stats').innerHTML=`<span><b>${dur(busy(today,t0,t1))}</b>scheduled today</span><span><b>${best?fmt(best.d,{weekday:'long'}):'None'}</b>busiest day left this week</span><span><b>${month.length}</b>events left this month</span>`;
 
   const count={},skip=new Set('with from and the for day your event'.split(' '));
-  all.forEach(e=>new Set(e.title.toLowerCase().match(/\p{L}{3,}/gu)).forEach(w=>skip.has(w)||(count[w]=(count[w]||0)+1)));
+  all.filter(e=>e.e>t0).forEach(e=>new Set(e.title.toLowerCase().match(/\p{L}{3,}/gu)).forEach(w=>skip.has(w)||(count[w]=(count[w]||0)+1)));
   $('#words').innerHTML=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,6).map(w=>`<button data-w="${esc(w)}" class="${w===word?'on':''}">${esc(w)}</button>`).join('');
   const h=now.getHours(),night=h<7||h>=20;
   $('#hello').textContent=h<12?'Good morning ☀️':h<20?'Good afternoon 🌼':'Good evening 🌙';
@@ -283,9 +311,9 @@ function inspect(e){
   $('#detail').showModal();
 }
 const status=()=>$('#connect').textContent=token?'Disconnect':'Connect Google Calendar';
-function setDemo(v){demo=v;yc={};data=v?sample():real;word='';$('#kw').value='';$('#demo').classList.toggle('on',v);say(v?'Showing sample events.':'');render()}
+function setDemo(v){demo=v;data=v?sample():real;word='';$('#kw').value='';$('#demo').classList.toggle('on',v);say(v?'Showing sample events.':savedNote());render()}
 function connect(){
-  if(token){google.accounts.oauth2.revoke(token);token=null;loadId++;real={cals:[],events:[]};setDemo(false);return status()}
+  if(token){google.accounts.oauth2.revoke(token);token=null;clearReal();return status()}
   if(!window.google?.accounts)return say('Google sign-in has not loaded. Check your connection or content blocker, then try again.');
   google.accounts.oauth2.initTokenClient({client_id:store.get('cid')||CLIENT_ID,scope:SCOPE,
     callback:r=>{
@@ -303,6 +331,7 @@ theme(store.get('dark')?store.get('dark')==='1':matchMedia('(prefers-color-schem
 $('#theme').onclick=()=>{const d=!document.documentElement.classList.contains('dark');store.set('dark',d?'1':'0');theme(d)};
 $('#gear').onclick=()=>{$('#cid').value=store.get('cid')||'';$('#settings').showModal()};
 $('#save').onclick=()=>{store.set('cid',$('#cid').value.trim());$('#settings').close();say('Client ID saved.')};
+$('#forget').onclick=()=>{if(token){google.accounts.oauth2.revoke(token);token=null;status()}clearReal();$('#settings').close();say('Saved calendar deleted from this browser.')};
 $('#q').oninput=render;
 $('#kw').oninput=e=>{word=e.target.value.trim().toLowerCase();render()};
 document.addEventListener('click',ev=>{
@@ -356,7 +385,7 @@ function drawYear(){
   }).join('');
   const list=pick?(map[pick]||[]):[];
   const top=$('#year').scrollTop;
-  $('#year').innerHTML=`<div class="row"><button data-y="-1" aria-label="Previous year">‹</button><h2>${yr}</h2><button data-y="1" aria-label="Next year">›</button><button onclick="this.closest('dialog').close()">Close</button><span>${demo?'':esc(token?yerr:'Connect or try Demo Mode.')}</span></div>
+  $('#year').innerHTML=`<div class="row"><button data-y="-1" aria-label="Previous year">‹</button><h2>${yr}</h2><button data-y="1" aria-label="Next year">›</button><button onclick="this.closest('dialog').close()">Close</button><span>${demo?'':esc(token?yerr:!savedAt?'Connect or try Demo Mode.':yc[yr]?savedNote():'Connect to see '+yr+'.')}</span></div>
   <div>${pick?`<b>${short(new Date(pick))}</b>${list.map(e=>row(e,range(e))).join('')||'<p>Nothing scheduled.</p>'}`:'Pick a day to see its events.'}</div><div id="months">${months}</div>`;
   $('#year').scrollTop=top;
 }
@@ -445,7 +474,7 @@ function chatCtx(){
     parts[on(e,t0,t1)?'TODAY':on(e,t1,wEnd)?'REST OF THIS WEEK':e.s<mEnd?'REST OF THIS MONTH':'REST OF THE YEAR'].push(e);
     const m=fmt(e.s<t0?t0:e.s,{month:'short'});per[m]=(per[m]||0)+1;
   }
-  let out='NOW: '+fmt(now,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+', '+time(now)+'\nSOURCE: '+(demo?'DEMO sample data':'Google Calendar, read only')+'\nCALENDARS: '+data.cals.filter(c=>!hidden.has(c.id)).map(c=>c.name).join(', ').slice(0,200);
+  let out='NOW: '+fmt(now,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+', '+time(now)+'\nSOURCE: '+(demo?'DEMO sample data':token?'Google Calendar, read only':'saved copy from '+savedWhen()+', may be out of date')+'\nCALENDARS: '+data.cals.filter(c=>!hidden.has(c.id)).map(c=>c.name).join(', ').slice(0,200);
   if(yearOk)out+='\nUPCOMING EVENTS PER MONTH: '+Object.entries(per).map(([m,n])=>m+' '+n).join(', ');
   let left=6800-out.length;
   for(const k in parts){
@@ -473,7 +502,7 @@ async function talk(text,show){
   }finally{if(gen===chatGen)chatBusy=false;clog.scrollTop=clog.scrollHeight}
 }
 function chatSync(){ // starts a fresh conversation (with a greeting) whenever the data source changes
-  const key=demo?'demo':(token&&real.cals.length)?'real':'none';
+  const key=demo?'demo':real.cals.length?'real':'none';
   if(key===chatKey)return;
   chatKey=key;chatGen++;chatBusy=false;chatMsgs=[];clog.textContent='';if(typeof stopVoice==='function')stopVoice();
   if(key==='none')return cadd('bot','Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.');
@@ -510,7 +539,7 @@ addEventListener('pagehide',stopVoice);
 $('#chatform').onsubmit=e=>{e.preventDefault();const i=$('#chatin'),t=i.value;i.value='';chatSend(t)};
 $('#chatchips').onclick=e=>{const b=e.target.closest('button');if(b)chatSend(b.dataset.ask)};
 
-render();
+restoreCal();say(savedNote());render();
 </script>
 </body>
 </html>
