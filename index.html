@@ -74,6 +74,10 @@ section:nth-child(2){--a:#8b3ffc}section:nth-child(3){--a:#0fa3a3}h2{color:var(-
 .slot{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.slot input{width:auto}
 h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:none;border-radius:9px}
 
+#helpbtn{flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#3b2d00;font-weight:800;font-size:18px;line-height:1;box-shadow:0 2px 8px #ff9f1c66}
+#helpbtn:hover{transform:scale(1.1)}
+#helpdlg{width:min(520px,100%)}#helpdlg h2{color:#8b3ffc}#helpdlg h3{display:block;margin:0 0 2px;color:var(--ink);font-size:14px}
+#helpdlg ul{padding-left:20px}#helpdlg li{margin:6px 0}#helpdlg .why{background:linear-gradient(100deg,#8b3ffc22,#e8357a22);border-radius:14px;padding:14px}
 /* Zenit chat */
 #chat{flex:none;display:flex;flex-direction:column;height:clamp(240px,34dvh,330px);border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 #chath{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 16px;background:linear-gradient(100deg,#8b3ffc,#e8357a);color:#fff;font-weight:600}
@@ -94,17 +98,18 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
 <body>
 <header>
  <h1><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#8b3ffc"/><g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"><rect x="129" y="146" width="256" height="239" rx="52"/><path d="M129 215H385M191 101v62M321 101v62"/></g><circle cx="314" cy="313" r="30" fill="#ffd23f"/></svg><span>Zenit</span></h1><span id="date"></span>
- <input id="q" type="search" placeholder="Search events" aria-label="Search events">
- <button id="refresh">Refresh</button><button id="demo">Demo Mode</button>
- <button id="theme">Dark</button><button id="freebtn">Free time</button><button id="install">Install</button><button id="yearbtn">Year view</button><button id="gear">Settings</button>
- <button id="askbtn">Request access</button>
- <button id="connect">Connect Google Calendar</button>
+ <input id="q" title="Filter every view by title, place, notes or attendee" type="search" placeholder="Search events" aria-label="Search events">
+ <button id="helpbtn" data-help="1" title="Help: what Zenit does and why it is so handy" aria-label="Help">?</button>
+ <button id="refresh" title="Reload your latest events from Google Calendar">Refresh</button><button id="demo" title="Try Zenit with sample events, no sign-in needed">Demo Mode</button>
+ <button id="theme" title="Switch between light and dark mode">Dark</button><button id="freebtn" title="Find free gaps in the next 7 days and share them">Free time</button><button id="install" title="Add Zenit to your home screen like a real app">Install</button><button id="yearbtn" title="See all 12 months at once, colored by calendar">Year view</button><button id="gear" title="Settings: Google Client ID and saved data">Settings</button>
+ <button id="askbtn" title="Ask for early access with your Google email">Request access</button>
+ <button id="connect" title="Sign in with Google (read-only access). Click again to disconnect">Connect Google Calendar</button>
 </header>
 <div id="chat" role="region" aria-label="Chat with Zenit">
- <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small><button id="voice" type="button" aria-pressed="true">🔊 Voice on</button></div>
+ <div id="chath"><span>✨ Zenit</span><small>your calendar assistant</small><button id="voice" type="button" title="Turn Zenit's spoken replies on or off" aria-pressed="true">🔊 Voice on</button></div>
  <div id="chatlog" aria-live="polite"></div>
- <div id="chatchips"><button type="button" data-ask="What do I have today?">Today</button><button type="button" data-ask="What does my week look like?">This week</button><button type="button" data-ask="What is coming up this month?">This month</button><button type="button" data-ask="Give me an overview of my year.">This year</button><button type="button" data-ask="When am I free this week?">Free time</button></div>
- <form id="chatform"><input id="chatin" maxlength="300" autocomplete="off" placeholder="Ask Zenit about your calendar" aria-label="Message Zenit"><button id="chatsend">Send</button></form>
+ <div id="chatchips"><button type="button" title="Ask Zenit about today" data-ask="What do I have today?">Today</button><button type="button" title="Ask Zenit about your week" data-ask="What does my week look like?">This week</button><button type="button" title="Ask Zenit about this month" data-ask="What is coming up this month?">This month</button><button type="button" title="Ask Zenit for a year overview" data-ask="Give me an overview of my year.">This year</button><button type="button" title="Ask Zenit when you are free" data-ask="When am I free this week?">Free time</button></div>
+ <form id="chatform"><input id="chatin" title="Type a question about your calendar and press Enter" maxlength="300" autocomplete="off" placeholder="Ask Zenit about your calendar" aria-label="Message Zenit"><button id="chatsend" title="Send your message to Zenit">Send</button></form>
 </div>
 <div id="hero"><svg viewBox="0 0 800 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle id="orb" cx="650" cy="40" r="24" fill="#ffd23f"/>
@@ -112,22 +117,44 @@ h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:n
 <g fill="#ff5d8f"><circle cx="480" cy="72" r="7"/><circle cx="520" cy="82" r="5"/><circle cx="740" cy="68" r="8"/></g>
 <path d="M480 79v16M520 87v9M740 76v18" stroke="#0d5c57" stroke-width="2"/></svg><strong id="hello"></strong><div id="next"></div></div>
 <div class="row" id="pills"></div>
-<div class="row"><input id="kw" placeholder="Highlight a keyword" aria-label="Highlight a keyword"><span class="row" id="words"></span></div>
+<div class="row"><input id="kw" title="Type a word to highlight matching events and dim the rest" placeholder="Highlight a keyword" aria-label="Highlight a keyword"><span class="row" id="words"></span></div>
 <div id="msg" role="status"></div>
 <div id="stats"></div>
-<nav class="row" id="tabs"><button data-t="0" class="on">Today</button><button data-t="1">This Week</button><button data-t="2">This Month</button></nav>
+<nav class="row" id="tabs"><button data-t="0" class="on" title="Show today">Today</button><button data-t="1" title="Show this week">This Week</button><button data-t="2" title="Show this month">This Month</button></nav>
 <main><section class="show"></section><section></section><section></section></main>
 <dialog id="year" aria-label="Year view"></dialog>
 <dialog id="free" aria-label="Free time">
- <button onclick="this.closest('dialog').close()">Close</button><h2>Free time, next 7 days</h2>
+ <button title="Close this window" onclick="this.closest('dialog').close()">Close</button><h2>Free time, next 7 days</h2>
  <div class="row">From <input id="from" type="time" value="09:00" style="width:auto"> to <input id="to" type="time" value="19:00" style="width:auto"></div>
  <small>Gaps of 30 minutes or more, based on the calendars switched on. All-day events don’t block time. Untick days you don’t want to share.</small>
  <div id="slots"></div>
- <div class="row"><button class="on" id="wa">Send by WhatsApp</button><button id="copy">Copy</button><span id="copied" role="status"></span></div>
+ <div class="row"><button class="on" id="wa" title="Open WhatsApp with your free slots ready to send">Send by WhatsApp</button><button id="copy" title="Copy your free slots as text">Copy</button><span id="copied" role="status"></span></div>
 </dialog>
 <dialog id="how"><h2>Install Zenit</h2><p>iPhone: open this page in Safari, tap Share, then “Add to Home Screen”.
-Android or desktop Chrome: open the browser menu, then choose “Install app” or “Add to Home screen”.</p><button onclick="this.closest('dialog').close()">Close</button></dialog>
+Android or desktop Chrome: open the browser menu, then choose “Install app” or “Add to Home screen”.</p><button title="Close this window" onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog id="detail"></dialog>
+<dialog id="helpdlg" aria-label="Help">
+ <button title="Close this window" onclick="this.closest('dialog').close()">Close</button>
+ <h2>✨ Welcome to Zenit</h2>
+ <p>Zenit turns your Google Calendar into one colorful, friendly screen. Today, this week, this month and the whole year, all at a glance, plus a chat assistant that answers in plain words.</p>
+ <div><h3>What you can do</h3><ul>
+  <li><b>Connect Google Calendar</b>: read-only sign-in. Zenit can never edit or delete your events.</li>
+  <li><b>Today / This Week / This Month</b>: three live columns with a “Now” line, countdown to your next event and one-tap video-call join.</li>
+  <li><b>Calendar pills</b>: tap a colored pill to hide or show a whole calendar.</li>
+  <li><b>Search and keyword highlight</b>: filter events, or highlight a word and dim the rest.</li>
+  <li><b>Year view</b>: all 12 months with colored days. Tap a day to see its events.</li>
+  <li><b>Free time</b>: finds gaps of 30+ minutes in the next 7 days and sends them by WhatsApp or copy.</li>
+  <li><b>Zenit chat</b>: ask “What do I have today?” or “When am I free?”. It can read replies aloud (Voice on/off).</li>
+  <li><b>Demo Mode</b>: try everything with sample events, no sign-in.</li>
+  <li><b>Dark / Light</b>, <b>Install</b> as an app, <b>Refresh</b>, <b>Settings</b> and <b>Request access</b> for early access.</li></ul></div>
+ <div class="why"><h3>Why Zenit is so convenient</h3><ul>
+  <li>Everything important in one screen, no clicking through months and weeks.</li>
+  <li>Your calendar is saved in your browser, so it shows instantly even after a reload.</li>
+  <li>Private by design: no server stores your events, only a short text digest goes to the chat, never your Google token.</li>
+  <li>Works on phone, tablet and desktop, and installs like a native app.</li>
+  <li>Sharing availability takes two taps instead of ten messages.</li></ul></div>
+ <small>Tip: hover over any button to see what it does.</small>
+</dialog>
 <dialog id="ask" aria-label="Request access">
  <h2>Request access</h2>
  <p>Zenit is in early access. Enter the Google account email that has your calendar and you will be added soon. Then press Connect Google Calendar.</p>
@@ -136,7 +163,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <input id="asknote" maxlength="200" placeholder="Note (optional)" aria-label="Note">
  <input id="askhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
  <small>Only used to give you access to Zenit.</small>
- <div class="row"><button class="on" id="askgo">Send request</button><button onclick="ask.close()">Close</button></div>
+ <div class="row"><button class="on" id="askgo" title="Send your access request">Send request</button><button title="Close this window" onclick="ask.close()">Close</button></div>
  <div id="askmsg" role="status"></div>
 </dialog>
 <dialog id="settings">
@@ -144,8 +171,8 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <label>Google OAuth Client ID<input id="cid" spellcheck="false"></label>
  <p>Saved only in this browser. Leave empty to use the default.</p>
  <p>Your calendar is also saved in this browser so it shows after a reload. On a shared device, forget it when you finish.</p>
- <button id="forget">Forget saved calendar</button>
- <div class="row"><button id="save">Save Client ID</button><button onclick="settings.close()">Close</button></div>
+ <button id="forget" title="Delete the calendar copy saved in this browser">Forget saved calendar</button>
+ <div class="row"><button id="save" title="Save your own Google Client ID in this browser">Save Client ID</button><button title="Close this window" onclick="settings.close()">Close</button></div>
 </dialog>
 <script>
 /* TOKEN FLOW (all client-side, no server, no client secret)
@@ -249,7 +276,7 @@ function row(e,when,cls=''){
   const i=shown.push(e)-1,hay=(e.title+' '+e.loc+' '+e.desc).toLowerCase();
   if(word)cls+=hay.includes(word)?' hit':' dim';
   const meta=[e.allDay?'All day':dur(e.e-e.s),e.video?'📹 Video':'',e.loc&&!e.loc.startsWith('http')?'📍 '+esc(e.loc):''].filter(Boolean).join(' · ');
-  return`<button class="ev ${cls}" data-i="${i}" style="--c:${esc(e.cal.color)}"><time>${when}</time><span class="b">${esc(e.title)}<small>${meta}</small></span></button>`;
+  return`<button class="ev ${cls}" title="Open event details" data-i="${i}" style="--c:${esc(e.cal.color)}"><time>${when}</time><span class="b">${esc(e.title)}<small>${meta}</small></span></button>`;
 }
 const range=e=>e.allDay?'All day':time(e.s)+'<br>'+time(e.e);
 const none=t=>`<p class="empty">${data.cals.length?t:'Connect Google Calendar or try Demo Mode.'}</p>`;
@@ -261,7 +288,7 @@ function busy(list,a,b){ // merged timed hours, so overlaps count once
 function render(){
   const now=new Date,t0=day(now),t1=day(now,1),wEnd=day(monday(now),7),mEnd=new Date(now.getFullYear(),now.getMonth()+1,1),q=$('#q').value.trim().toLowerCase();
   shown=[];$('#date').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-  $('#pills').innerHTML=data.cals.map((c,i)=>`<button class="pill ${hidden.has(c.id)?'off':''}" data-c="${i}" aria-pressed="${!hidden.has(c.id)}" style="--c:${esc(c.color)}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
+  $('#pills').innerHTML=data.cals.map((c,i)=>`<button class="pill ${hidden.has(c.id)?'off':''}" title="${hidden.has(c.id)?'Show':'Hide'} the calendar ${esc(c.name)}" data-c="${i}" aria-pressed="${!hidden.has(c.id)}" style="--c:${esc(c.color)}"><span class="dot"></span>${esc(c.name)}</button>`).join('');
   const all=data.events.filter(e=>!hidden.has(e.cal.id)&&(!q||[e.title,e.loc,e.desc,...e.att].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.s-b.s);
 
   const today=all.filter(e=>on(e,t0,t1)),focus=today.find(e=>!e.allDay&&e.e>now);
@@ -294,7 +321,7 @@ function render(){
 
   const count={},skip=new Set('with from and the for day your event'.split(' '));
   all.filter(e=>e.e>t0).forEach(e=>new Set(e.title.toLowerCase().match(/\p{L}{3,}/gu)).forEach(w=>skip.has(w)||(count[w]=(count[w]||0)+1)));
-  $('#words').innerHTML=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,6).map(w=>`<button data-w="${esc(w)}" class="${w===word?'on':''}">${esc(w)}</button>`).join('');
+  $('#words').innerHTML=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,6).map(w=>`<button data-w="${esc(w)}" title="Highlight events containing ${esc(w)}" class="${w===word?'on':''}">${esc(w)}</button>`).join('');
   const h=now.getHours(),night=h<7||h>=20;
   $('#hello').textContent=h<12?'Good morning ☀️':h<20?'Good afternoon 🌼':'Good evening 🌙';
   $('#hero').classList.toggle('night',night);$('#orb').setAttribute('fill',night?'#f4f1ff':'#ffd23f');
@@ -302,7 +329,7 @@ function render(){
   if($('#year').open)drawYear();
 }
 function inspect(e){
-  $('#detail').innerHTML=`<button onclick="detail.close()">Close</button><h2>${esc(e.title)}</h2>
+  $('#detail').innerHTML=`<button title="Close this window" onclick="detail.close()">Close</button><h2>${esc(e.title)}</h2>
   <div><span class="dot" style="--c:${esc(e.cal.color)}"></span>${esc(e.cal.name)}</div>
   <div>${short(e.s)}${e.allDay?(day(e.e,-1)>e.s?' to '+short(day(e.e,-1)):', all day'):', '+time(e.s)+' to '+(+day(e.s)!==+day(e.e)?short(e.e)+' ':'')+time(e.e)+' ('+dur(e.e-e.s)+')'}</div>
   ${e.loc?`<div>📍 ${esc(e.loc)}</div>`:''}${e.video?`<div><a href="${esc(e.video)}" target="_blank" rel="noopener">Join video call</a></div>`:''}
@@ -337,6 +364,7 @@ $('#kw').oninput=e=>{word=e.target.value.trim().toLowerCase();render()};
 document.addEventListener('click',ev=>{
   if(ev.target.tagName==='DIALOG'&&ev.offsetX<0)return ev.target.close();
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.help)$('#helpdlg').showModal();
   if(d.i)inspect(shown[d.i]);
   if(d.c){const id=data.cals[d.c].id;hidden.has(id)?hidden.delete(id):hidden.add(id);store.set('hidden',JSON.stringify([...hidden]));render()}
   if(d.w){word=word===d.w?'':d.w;$('#kw').value=word;render()}
@@ -379,13 +407,13 @@ function drawYear(){
       const l=map[+d]||[],col=[...new Set(l.map(e=>esc(e.cal.color)))].slice(0,3);
       const bg=col.length>1?`linear-gradient(135deg,${col.join()})`:col[0];
       const dim=word&&!l.some(e=>(e.title+' '+e.loc+' '+e.desc).toLowerCase().includes(word));
-      cells+=`<button data-day="${+d}" class="${l.length?'has':''} ${dim?'dim':''} ${+d===+day(new Date)?'today':''}" style="${bg?'background:'+bg:''}" aria-label="${short(d)}, ${l.length} events">${d.getDate()}</button>`;
+      cells+=`<button data-day="${+d}" title="${short(d)}: ${l.length} event${l.length===1?'':'s'}" class="${l.length?'has':''} ${dim?'dim':''} ${+d===+day(new Date)?'today':''}" style="${bg?'background:'+bg:''}" aria-label="${short(d)}, ${l.length} events">${d.getDate()}</button>`;
     }
     return`<div class="month" style="--h:${(m*30+210)%360}"><b>${icon} ${fmt(first,{month:'long'})}</b><div class="days">${[...'MTWTFSS'].map(x=>`<small>${x}</small>`).join('')}${cells}</div></div>`;
   }).join('');
   const list=pick?(map[pick]||[]):[];
   const top=$('#year').scrollTop;
-  $('#year').innerHTML=`<div class="row"><button data-y="-1" aria-label="Previous year">‹</button><h2>${yr}</h2><button data-y="1" aria-label="Next year">›</button><button onclick="this.closest('dialog').close()">Close</button><span>${demo?'':esc(token?yerr:!savedAt?'Connect or try Demo Mode.':yc[yr]?savedNote():'Connect to see '+yr+'.')}</span></div>
+  $('#year').innerHTML=`<div class="row"><button data-y="-1" title="Previous year" aria-label="Previous year">‹</button><h2>${yr}</h2><button data-y="1" title="Next year" aria-label="Next year">›</button><button title="Close this window" onclick="this.closest('dialog').close()">Close</button><span>${demo?'':esc(token?yerr:!savedAt?'Connect or try Demo Mode.':yc[yr]?savedNote():'Connect to see '+yr+'.')}</span></div>
   <div>${pick?`<b>${short(new Date(pick))}</b>${list.map(e=>row(e,range(e))).join('')||'<p>Nothing scheduled.</p>'}`:'Pick a day to see its events.'}</div><div id="months">${months}</div>`;
   $('#year').scrollTop=top;
 }
