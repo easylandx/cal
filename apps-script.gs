@@ -53,14 +53,14 @@ function doPost(e) {
       // Slot count after this request
       const after = sh.getRange(FIRST_ROW, 2, SLOTS, 2).getValues();
       const used  = after.filter(r => String(r[0]).trim() !== '').length;
-      const added = after.filter(r => String(r[1]).trim().toLowerCase() === 'added').length;
+      const added = after.filter(r => String(r[1]).trim().toLowerCase().indexOf('added') === 0).length;
 
       try {
         MailApp.sendEmail(me, 'Zenit access request (' + used + '/' + SLOTS + ' slots used)',
           email + ' asked for access (slot #' + (idx + 1) + ').\n\n' +
           'Slots used: ' + used + ' / ' + SLOTS + '\n' +
           'Marked Added: ' + added + ' / ' + SLOTS + '\n\n' +
-          'Add them in Google Auth Platform > Audience > Test users, then set Status to Added.');
+          'Add them in Google Auth Platform > Audience > Test users, then set Status to "Added in Cloud Console".');
       } catch (mailErr) {}
     } finally { lock.releaseLock(); }
     return out('ok');
