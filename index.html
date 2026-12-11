@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Daybloom</title>
+<title>Zenit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://easylandx.github.io/cal/"><meta name="description" content="See today, this week, this month and the whole year from your Google Calendar.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Zenit">
+<meta property="og:url" content="https://easylandx.github.io/cal/"><meta property="og:title" content="Zenit · Your calendar in full color">
+<meta property="og:description" content="See today, this week, this month and the whole year from your Google Calendar.">
+<meta property="og:image" content="https://easylandx.github.io/cal/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zenit calendar with Today, This Week and This Month">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8b3ffc"><meta name="apple-mobile-web-app-title" content="Zenit">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#f6f6f4;--card:#fff;--ink:#141414;--mute:#6b6b6b;--line:#e2e2de;--now:#d9480f;color-scheme:light}
@@ -57,21 +68,27 @@ section:nth-child(2){--a:#8b3ffc}section:nth-child(3){--a:#0fa3a3}h2{color:var(-
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;text-align:center;font-size:11px}
 .days button{padding:4px 0;border:0;border-radius:6px;background:none;font-size:11px}
 .days button.has{color:#fff;text-shadow:0 1px 2px #000b;font-weight:700}.days button.today{outline:2px solid var(--ink)}.days button.dim{opacity:.2}
+#hero{height:140px}#next{position:absolute;left:22px;right:14px;bottom:14px;display:flex;gap:10px;align-items:center}
+#next span,#next a{background:#fff;color:#2a1650;border-radius:99px;padding:7px 14px;font-weight:600;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#next a{flex:none;background:#2a1650;color:#fff;text-decoration:none}
+.slot{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.slot input{width:auto}
+h1{display:flex;align-items:center;gap:10px}h1 svg{width:36px;height:36px;flex:none;border-radius:9px}
 </style>
 </head>
 <body>
 <header>
- <h1>✿ Daybloom</h1><span id="date"></span>
+ <h1><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#8b3ffc"/><g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"><rect x="129" y="146" width="256" height="239" rx="52"/><path d="M129 215H385M191 101v62M321 101v62"/></g><circle cx="314" cy="313" r="30" fill="#ffd23f"/></svg><span>Zenit</span></h1><span id="date"></span>
  <input id="q" type="search" placeholder="Search events" aria-label="Search events">
  <button id="refresh">Refresh</button><button id="demo">Demo Mode</button>
- <button id="theme">Dark</button><button id="yearbtn">Year view</button><button id="gear">Settings</button>
+ <button id="theme">Dark</button><button id="freebtn">Free time</button><button id="install">Install</button><button id="yearbtn">Year view</button><button id="gear">Settings</button>
+ <button id="askbtn">Request access</button>
  <button id="connect">Connect Google Calendar</button>
 </header>
 <div id="hero"><svg viewBox="0 0 800 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <circle id="orb" cx="650" cy="40" r="24" fill="#ffd23f"/>
 <path d="M0 75Q150 25 330 75T800 60V100H0Z" fill="#34c3a6"/><path d="M0 92Q220 55 430 88T800 82V100H0Z" fill="#168f86"/>
 <g fill="#ff5d8f"><circle cx="480" cy="72" r="7"/><circle cx="520" cy="82" r="5"/><circle cx="740" cy="68" r="8"/></g>
-<path d="M480 79v16M520 87v9M740 76v18" stroke="#0d5c57" stroke-width="2"/></svg><strong id="hello"></strong></div>
+<path d="M480 79v16M520 87v9M740 76v18" stroke="#0d5c57" stroke-width="2"/></svg><strong id="hello"></strong><div id="next"></div></div>
 <div class="row" id="pills"></div>
 <div class="row"><input id="kw" placeholder="Highlight a keyword" aria-label="Highlight a keyword"><span class="row" id="words"></span></div>
 <div id="msg" role="status"></div>
@@ -79,7 +96,27 @@ section:nth-child(2){--a:#8b3ffc}section:nth-child(3){--a:#0fa3a3}h2{color:var(-
 <nav class="row" id="tabs"><button data-t="0" class="on">Today</button><button data-t="1">This Week</button><button data-t="2">This Month</button></nav>
 <main><section class="show"></section><section></section><section></section></main>
 <dialog id="year" aria-label="Year view"></dialog>
+<dialog id="free" aria-label="Free time">
+ <button onclick="this.closest('dialog').close()">Close</button><h2>Free time, next 7 days</h2>
+ <div class="row">From <input id="from" type="time" value="09:00" style="width:auto"> to <input id="to" type="time" value="19:00" style="width:auto"></div>
+ <small>Gaps of 30 minutes or more, based on the calendars switched on. All-day events don’t block time. Untick days you don’t want to share.</small>
+ <div id="slots"></div>
+ <div class="row"><button class="on" id="wa">Send by WhatsApp</button><button id="copy">Copy</button><span id="copied" role="status"></span></div>
+</dialog>
+<dialog id="how"><h2>Install Zenit</h2><p>iPhone: open this page in Safari, tap Share, then “Add to Home Screen”.
+Android or desktop Chrome: open the browser menu, then choose “Install app” or “Add to Home screen”.</p><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog id="detail"></dialog>
+<dialog id="ask" aria-label="Request access">
+ <h2>Request access</h2>
+ <p>Zenit is in early access. Enter the Google account email that has your calendar and you will be added soon. Then press Connect Google Calendar.</p>
+ <p>When Google shows “hasn’t verified this app”, tap Advanced, then Go to Zenit.</p>
+ <input id="askmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" aria-label="Google account email">
+ <input id="asknote" maxlength="200" placeholder="Note (optional)" aria-label="Note">
+ <input id="askhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
+ <small>Only used to give you access to Zenit.</small>
+ <div class="row"><button class="on" id="askgo">Send request</button><button onclick="ask.close()">Close</button></div>
+ <div id="askmsg" role="status"></div>
+</dialog>
 <dialog id="settings">
  <h2>Settings</h2>
  <label>Google OAuth Client ID<input id="cid" spellcheck="false"></label>
@@ -126,13 +163,13 @@ async function api(path,params){
 function parse(v,cal){
   const allDay=!!v.start.date,at=x=>new Date(x.date?x.date+'T00:00':x.dateTime);
   const video=v.hangoutLink||v.conferenceData?.entryPoints?.find(p=>p.entryPointType==='video')?.uri||(v.location||'').match(/https:\/\/\S*(zoom|teams|meet|webex)\S*/i)?.[0];
-  return{cal,allDay,s:at(v.start),e:at(v.end),title:v.summary||'(No title)',loc:v.location||'',desc:plain(v.description),att:(v.attendees||[]).map(a=>a.displayName||a.email),video:url(video),link:url(v.htmlLink)};
+  return{cal,allDay,free:v.transparency==='transparent',s:at(v.start),e:at(v.end),title:v.summary||'(No title)',loc:v.location||'',desc:plain(v.description),att:(v.attendees||[]).map(a=>a.displayName||a.email),video:url(video),link:url(v.htmlLink)};
 }
 async function load(){
   if(!token)return;
   const id=++loadId,now=new Date;say('Loading your calendars…');
   // Through month end; extended to Sunday when the week crosses into next month.
-  const end=new Date(Math.max(new Date(now.getFullYear(),now.getMonth()+1,1),day(monday(now),7)));
+  const end=new Date(Math.max(new Date(now.getFullYear(),now.getMonth()+1,1),day(monday(now),7),day(now,7)));
   try{
     const cals=(await api('users/me/calendarList')).filter(c=>c.selected||c.primary)
       .map(c=>({id:c.id,name:c.summaryOverride||c.summary,color:c.backgroundColor||'#777'}));
@@ -211,6 +248,7 @@ function render(){
   const h=now.getHours(),night=h<7||h>=20;
   $('#hello').textContent=h<12?'Good morning ☀️':h<20?'Good afternoon 🌼':'Good evening 🌙';
   $('#hero').classList.toggle('night',night);$('#orb').setAttribute('fill',night?'#f4f1ff':'#ffd23f');
+  nextUp();if($('#free').open)drawFree();
   if($('#year').open)drawYear();
 }
 function inspect(e){
@@ -306,6 +344,62 @@ $('#year').addEventListener('click',ev=>{
   if(b.dataset.y){yr+=+b.dataset.y;pick=null;yerr='';render()}
   if(b.dataset.day){pick=+b.dataset.day;render();$('#year').scrollTop=0}
 });
+/* Next-up countdown */
+function nextUp(){
+  const now=new Date,e=data.events.filter(e=>!e.allDay&&e.e>now&&!hidden.has(e.cal.id)).sort((a,b)=>a.s-b.s)[0];
+  if(!e)return $('#next').innerHTML='';
+  const wait=e.s-now,days=Math.round((day(e.s)-day(now))/864e5);
+  const text=wait<=0?`Now: ${e.title} · ${dur(e.e-now)} left`:`${e.title} ${wait<864e5?'in '+dur(wait):'in '+days+(days>1?' days':' day')}`;
+  $('#next').innerHTML=`<span>⏰ ${esc(text)}</span>`+(e.video?`<a href="${esc(e.video)}" target="_blank" rel="noopener">Join</a>`:'');
+}
+/* Free time finder */
+const skipDays=new Set;
+let slotLines={};
+function drawFree(){
+  const now=new Date,from=$('#from').value,to=$('#to').value;slotLines={};
+  if(!data.cals.length)return $('#slots').innerHTML='<p>Connect Google Calendar or try Demo Mode first.</p>';
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=day(now,i),at=v=>{const x=new Date(d),[h,m]=v.split(':');x.setHours(h,m,0,0);return x};
+    let start=at(from||'09:00');const end=at(to||'19:00'),gaps=[];
+    if(start<now)start=new Date(Math.ceil(now/9e5)*9e5); // next quarter hour
+    const add=(a,b)=>{if(b-a>=18e5)gaps.push(time(a)+' – '+time(b))};
+    for(const e of data.events.filter(e=>!e.allDay&&!e.free&&!hidden.has(e.cal.id)&&e.e>start&&e.s<end).sort((a,b)=>a.s-b.s)){
+      add(start,e.s);if(e.e>start)start=e.e;
+    }
+    add(start,end);
+    if(!gaps.length)continue;
+    slotLines[+d]=short(d)+': '+gaps.join(', ');
+    html+=`<label class="slot"><input type="checkbox" value="${+d}" ${skipDays.has(+d)?'':'checked'}><span><b>${short(d)}</b><br>${gaps.join('<br>')}</span></label>`;
+  }
+  $('#slots').innerHTML=html||'<p>No free gaps in these hours.</p>';
+}
+const message=()=>{const l=Object.keys(slotLines).filter(k=>!skipDays.has(+k)).sort().map(k=>slotLines[k]);return l.length?'I’m free:\n'+l.join('\n'):''};
+$('#freebtn').onclick=()=>{$('#copied').textContent='';drawFree();$('#free').showModal()};
+$('#from').onchange=$('#to').onchange=drawFree;
+$('#slots').onchange=e=>skipDays[e.target.checked?'delete':'add'](+e.target.value);
+$('#wa').onclick=()=>{const m=message();m?window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener'):$('#copied').textContent='Nothing selected.'};
+$('#copy').onclick=async()=>{const m=message();try{if(!m)throw 0;await navigator.clipboard.writeText(m);$('#copied').textContent='Copied.'}catch{$('#copied').textContent=m?'Could not copy.':'Nothing selected.'}};
+/* Early-access requests: posts the email to your Google Apps Script web app (see apps-script.gs). */
+const ACCESS_URL='https://script.google.com/macros/s/AKfycbzhyYbR7zTOrAvnd5t5gJiollcRzI0tyE-x8G4gIN8SAKRW_G25s1V6dI0TFmXQ9FI3/exec'; // paste the Apps Script /exec URL here
+$('#askbtn').onclick=()=>{$('#askmsg').textContent='';$('#ask').showModal()};
+$('#askgo').onclick=async()=>{
+  const em=$('#askmail').value.trim(),m=$('#askmsg');
+  if($('#askhp').value)return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return m.textContent='Enter a valid email.';
+  if(!ACCESS_URL)return m.textContent='Requests are not set up yet.';
+  if(Date.now()-(+store.get('askAt')||0)<3e4)return m.textContent='Please wait a moment before sending again.';
+  try{
+    await fetch(ACCESS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({email:em,note:$('#asknote').value.trim().slice(0,200)})});
+    store.set('askAt',String(Date.now()));
+    m.textContent='Request sent. Once you are added, press Connect Google Calendar.';$('#askmail').value=$('#asknote').value='';
+  }catch{m.textContent='Could not send. Check your connection and try again.'}
+};
+/* Install as an app */
+let prompter=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e});
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#install').hidden=true;
+$('#install').onclick=()=>{if(prompter){prompter.prompt();prompter=null}else $('#how').showModal()};
 render();
 </script>
 </body>
