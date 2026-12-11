@@ -131,6 +131,7 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
 html:not([lang=es]) [data-l=es],html[lang=es] [data-l=en]{display:none}
 #helpdlg [data-l]>*+*{margin-top:16px}
 #lang a{cursor:pointer}
+#sugrand{background:#ffd23f;color:#3b2d00;border:0;font-weight:700}#sugrand:hover{background:#ffc400}#sugrand:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -245,7 +246,7 @@ Android or desktop Chrome: open the browser menu, then choose “Install app” 
  <div class="row"><h2 style="margin-right:auto">✨ Ideas for your week</h2><button type="button" title="Close this window" onclick="sug.close()">Close</button></div>
  <small>Zenit checks what your next 7 days are missing and fits ideas into your free gaps. Choose categories, then tap Add to review an idea before it is created.</small>
  <div id="sugcats"></div>
- <div class="row"><button id="sugneg" type="button" title="Select the categories your week has least of">Pick what is missing</button><button id="sugshuf" type="button" title="Show different ideas and times">🎲 Shuffle ideas</button></div>
+ <div class="row"><button id="sugneg" type="button" title="Select the categories your week has least of">Pick what is missing</button><button id="sugshuf" type="button" title="Show different ideas and times">🎲 Shuffle ideas</button><button id="sugrand" type="button" title="Add random ideas from all categories to your next 7 days, in your free gaps. You can undo them all">⚡ Fill my week</button></div>
  <div id="sugout"></div>
 </dialog>
 <dialog id="add" aria-label="Add event">
@@ -389,6 +390,8 @@ const ES={
 "Visit a museum":"Visitar un museo","Photo walk":"Paseo fotográfico","Play music":"Tocar música","Cinema":"Cine","Draw or paint":"Dibujar o pintar",
 "Deep work block":"Bloque de trabajo profundo","Weekly review":"Revisión semanal","Plan next week":"Planear la próxima semana","Inbox zero":"Bandeja de entrada a cero",
 "Meditation":"Meditación","Quiet reading time":"Rato tranquilo de lectura","Quiet cup of tea":"Té tranquilo","Screen-free hour":"Una hora sin pantallas","Massage":"Masaje",
+"⚡ Fill my week":"⚡ Llenar mi semana","Add random ideas from all categories to your next 7 days, in your free gaps. You can undo them all":"Añade ideas al azar de todas las categorías a tus próximos 7 días, en tus huecos libres. Puedes deshacerlas todas",
+"Adding ideas to your calendar…":"Añadiendo ideas a tu calendario…","Added {0} ideas to your week ✓":"Se han añadido {0} ideas a tu semana ✓","Undo all":"Deshacer todo","Remove all the ideas just added":"Quita todas las ideas que acabas de añadir","Nothing fit in your free gaps this week.":"No cabe nada en tus huecos libres esta semana.","Removed {0} ideas.":"Se han quitado {0} ideas.",
 "Grocery run":"Hacer la compra","Bike ride":"Paseo en bici","Visit a friend":"Visitar a un amigo","Go out for a drink":"Salir a tomar algo","Listen to a podcast":"Escuchar un pódcast","Practice an instrument":"Practicar un instrumento","Cook together":"Cocinar juntos","Board games with the family":"Juegos de mesa en familia","Write in a journal":"Escribir en un diario","Go to a concert":"Ir a un concierto","Tidy your desk":"Ordenar el escritorio","Learn something new for work":"Aprender algo nuevo para el trabajo","Take a bath":"Darse un baño","Gentle stretching":"Estiramientos suaves","Declutter a drawer":"Ordenar un cajón","Water the plants":"Regar las plantas","Morning stretching":"Estiramientos matinales","Jog by the river":"Trotar junto al río","Strength training":"Entrenamiento de fuerza","Dance session":"Sesión de baile","Pilates class":"Clase de pilates","Evening walk":"Paseo vespertino","Foam rolling":"Masaje con foam roller","Video call with a friend":"Videollamada con un amigo","Picnic with friends":"Picnic con amigos","Game night":"Noche de juegos","Surprise someone with a visit":"Sorprender a alguien con una visita","Join a club meetup":"Asistir a un encuentro de un club","Walk and talk with a friend":"Pasear y charlar con un amigo","Host a dinner":"Organizar una cena","Watch a TED talk":"Ver una charla TED","Learn 10 new words":"Aprender 10 palabras nuevas","Take an online class":"Hacer una clase online","Read an article in depth":"Leer un artículo a fondo","Practice a skill":"Practicar una habilidad","Take notes on a book":"Tomar notas de un libro","Study a new topic":"Estudiar un tema nuevo","Family game night":"Noche de juegos en familia","Bake together":"Hornear juntos","Call grandparents":"Llamar a los abuelos","Family bike ride":"Paseo en bici en familia","Look at old photos":"Ver fotos antiguas","Help with homework":"Ayudar con los deberes","Family dinner out":"Cenar fuera en familia","Try a new café":"Probar una cafetería nueva","Karaoke night":"Noche de karaoke","Visit an exhibition":"Visitar una exposición","Watch a favorite film":"Ver una película favorita","Do a puzzle":"Hacer un puzzle","Play video games":"Jugar a videojuegos","Go stargazing":"Observar las estrellas","Clear your to-do list":"Despejar tu lista de tareas","Write a status update":"Escribir un informe de estado","Brainstorm ideas":"Lluvia de ideas","Review goals":"Revisar objetivos","Organize files":"Organizar archivos","Prepare a presentation":"Preparar una presentación","Focus sprint":"Sprint de concentración","Breathing exercises":"Ejercicios de respiración","Walk without phone":"Paseo sin móvil","Listen to calm music":"Escuchar música relajante","Skincare routine":"Rutina de cuidado de la piel","Early night":"Acostarse temprano","Gratitude journaling":"Diario de gratitud","Sit in the sun":"Sentarse al sol","Clean the kitchen":"Limpiar la cocina","Change the bedsheets":"Cambiar las sábanas","Organize the closet":"Ordenar el armario","Take out the recycling":"Sacar el reciclaje","Fix something at home":"Arreglar algo en casa","Plan the week’s meals":"Planear las comidas de la semana","Return a package":"Devolver un paquete","Prepare tomorrow’s priorities":"Preparar las prioridades de mañana","Meal prep":"Preparar comidas","Tidy up":"Ordenar","Laundry":"Colada","Pay bills":"Pagar facturas",
 "Hi, I’m Zenit 👋 Connect Google Calendar or try Demo Mode, and I’ll go through your day, week, month and year with you.":"Hola, soy Zenit 👋 Conecta Google Calendar o prueba el modo demo y repasaré contigo tu día, tu semana, tu mes y tu año.",
 "Hello! Greet me warmly in one short line, then remind me of today’s events and anything important coming up this week. Keep it brief.":"¡Hola! Salúdame con calidez en una sola línea corta y luego recuérdame los eventos de hoy y lo importante de esta semana. Sé breve. Responde en español.",
@@ -881,11 +884,60 @@ function drawSug(){
     const items=sugs.map((g,i)=>[g,i]).filter(([g])=>g.k===k);
     return items.length?`<h3><span>${CATS[k].i} ${esc(tr(CATS[k].n))}</span><span>${items.length}</span></h3>`+items.map(([g,i])=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} ${tr('to')} ${time(g.e)}</small></span><button type="button" data-sg="${i}" title="${tr('Review and add this event')}">${tr('Add')}</button></div>`).join(''):''}).join(''):'<p>'+tr('Pick a category above. If nothing shows, there is no free gap that fits this week.')+'</p>';
 }
+
+/* FILL MY WEEK: picks up to 2 random ideas per day for the next 7 days (different categories, inside free gaps),
+   adds them to the calendar one by one (the permission popup appears once) and offers Undo all. */
+let lastBatch=[];
+async function fillWeek(){
+  if(!demo&&!token)return needConnect();
+  const cal=addCals().find(c=>c.primary)||addCals()[0];
+  if(!cal)return say(tr('No calendar you can add to was found. Press Refresh and try again.'));
+  const now=new Date,pool=[],picks=[],taken=[],used=new Set;
+  for(const k in CATS)CATS[k].ideas.forEach(([n,m])=>pool.push({k,n,m}));
+  const rnd=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  for(let i=0;i<7;i++){
+    const d=day(now,i),cats=new Set;
+    const base=data.events.filter(e=>!e.allDay&&!e.free&&!hidden.has(e.cal.id)&&on(e,d,day(d,1)));
+    for(const it of rnd(pool)){
+      if(cats.size>=2)break;
+      if(cats.has(it.k)||used.has(it.n))continue;
+      let s=null;for(const w of rnd(CATS[it.k].w)){s=findSlot(d,w,it.m,base.concat(taken));if(s)break}
+      if(s){const g={k:it.k,title:tr(it.n),s,e:new Date(+s+it.m*6e4)};picks.push(g);taken.push(g);cats.add(it.k);used.add(it.n)}
+    }
+  }
+  if(!picks.length)return say(tr('Nothing fit in your free gaps this week.'));
+  const btn=$('#sugrand'),out=$('#sugout'),made=[],tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  btn.disabled=true;out.innerHTML='<p>'+tr('Adding ideas to your calendar…')+'</p>';
+  try{
+    for(const g of picks){
+      let ev;
+      if(demo)ev={cal,allDay:false,s:g.s,e:g.e,title:g.title,loc:'',desc:'',att:[],video:'',link:'',free:false,gid:'demo-'+Date.now()+'-'+made.length};
+      else{
+        const j=await gwrite('calendars/'+encodeURIComponent(cal.id)+'/events','POST',{summary:g.title,start:{dateTime:g.s.toISOString(),timeZone:tz},end:{dateTime:g.e.toISOString(),timeZone:tz}});
+        ev=parse(j,cal);ev.gid=j.id;
+      }
+      putEvent(ev);made.push({g,m:{id:ev.gid,cal:cal.id,demo}});
+    }
+  }catch(e){say(e.message)}
+  finally{btn.disabled=false}
+  lastBatch=made;
+  if(!made.length){out.innerHTML='';return}
+  render();
+  out.innerHTML=`<h3><span>${esc(tr('Added {0} ideas to your week ✓',made.length))}</span></h3>`+made.map(({g})=>`<div class="sgc"><span><b>${CATS[g.k].i} ${esc(g.title)}</b><small>${short(g.s)}, ${time(g.s)} ${tr('to')} ${time(g.e)}</small></span></div>`).join('')
+    +`<div class="row"><button id="sugundo" type="button" class="on" title="${tr('Remove all the ideas just added')}">${tr('Undo all')}</button></div>`;
+}
+async function undoBatch(){
+  const b=$('#sugundo');if(b)b.disabled=true;let n=0;
+  for(const x of lastBatch){if(await undoAdd(x.m))n++}
+  lastBatch=[];$('#sugout').innerHTML='';say(tr('Removed {0} ideas.',n));
+}
 $('#sugbtn').onclick=()=>{if(!demo&&!token&&!data.cals.length)return needConnect();drawSug();$('#sug').showModal()};
 $('#sug').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.cat){sugSel.has(b.dataset.cat)?sugSel.delete(b.dataset.cat):sugSel.add(b.dataset.cat);drawSug()}
   if(b.id==='sugshuf'){sugSeed++;drawSug()}
+  if(b.id==='sugrand')fillWeek();
+  if(b.id==='sugundo')undoBatch();
   if(b.id==='sugneg'){sugSel=null;drawSug()}
   if(b.dataset.sg!=null){
     if(!demo&&!token)return needConnect();
