@@ -25,7 +25,13 @@ button,input{font:inherit;color:inherit;background:var(--card);border:1px solid 
 button{cursor:pointer}button.on,#connect{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--now);outline-offset:2px}
 header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-h1{font-size:26px;letter-spacing:-.03em}#date{color:var(--mute);margin-right:auto;padding-left:6px}
+h1{font-size:26px;letter-spacing:-.03em}#date{color:var(--mute);padding-left:6px}
+#clock{display:inline-flex;align-items:center;gap:3px;margin-right:auto;padding:3px 5px;border-radius:8px;background:#0d0d0d;text-decoration:none;line-height:1;box-shadow:0 0 0 1px #2a2a2a}
+#clock:hover{box-shadow:0 0 0 1px #d4ff00}#clock:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+#clock .d{position:relative;display:block;width:19px;height:28px;border-radius:4px;background:linear-gradient(#262626 50%,#1a1a1a 50%);color:#d4ff00;font:800 21px/28px "Arial Black",Impact,Arial,sans-serif;text-align:center;font-variant-numeric:tabular-nums;overflow:hidden}
+#clock .d::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000;opacity:.8}
+#clock .c{color:#d4ff00;font:800 18px/1 Arial,sans-serif;padding:0 1px;transform:translateY(-1px)}
+@media(max-width:560px){#clock .d{width:16px;height:24px;font-size:18px;line-height:24px}}
 .pill.off{opacity:.4;text-decoration:line-through}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px}
 #msg:empty{display:none}#msg{color:var(--now)}
@@ -124,6 +130,7 @@ dialog label{display:block}dialog label.chk{display:flex;align-items:center;gap:
 <body>
 <header>
  <h1><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#8b3ffc"/><g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"><rect x="129" y="146" width="256" height="239" rx="52"/><path d="M129 215H385M191 101v62M321 101v62"/></g><circle cx="314" cy="313" r="30" fill="#ffd23f"/></svg><span>Zenit<small>Instant schedule clarity</small></span></h1><span id="date"></span>
+ <a id="clock" href="https://easylandx.github.io/time/" target="_blank" rel="noopener" title="Open the full clock" aria-label="Current time, open the full clock"><i class="d" style="font-style:normal"></i><i class="d" style="font-style:normal"></i><span class="c">:</span><i class="d" style="font-style:normal"></i><i class="d" style="font-style:normal"></i></a>
  <div class="seg" id="lang" role="group" aria-label="Language">
   <a href="index.html" hreflang="en" lang="en" aria-current="true" aria-label="English" title="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="2.5"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/></svg></a>
   <a href="es.html" hreflang="es" lang="es" aria-label="Español" title="Español"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#c60b1e"/><rect y="7.5" width="60" height="15" fill="#ffc400"/></svg></a>
@@ -730,6 +737,11 @@ $('#sug').addEventListener('click',e=>{
     const g=sugs[+b.dataset.sg];$('#sug').close();openAdd('',{title:g.title,s:g.s,e:g.e});
   }
 });
+/* CLOCK: flip-style time beside the date (24h, local time). Click opens the full clock page. */
+(function(){const ds=document.querySelectorAll('#clock .d');let last='';
+  function tick(){const n=new Date,t=String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0');
+    if(t!==last){last=t;ds.forEach((d,i)=>d.textContent=t[i])}}
+  tick();setInterval(tick,1000)})();
 /* ZENIT CHAT: talks to the Cloudflare worker "cal" (Pollinations). Only a compact text digest of your events is sent, never the Google token. */
 const CHAT_URL='https://cal.paniaguai.workers.dev'; // change to your worker URL
 let chatMsgs=[],chatKey='',chatGen=0,chatBusy=false,cy={y:0,at:0,events:[]};
