@@ -166,6 +166,15 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 #toast[hidden]{display:none}
 #toast button{background:transparent;color:inherit;border-color:currentColor;padding:4px 12px}
 </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C32H6BV2R3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-C32H6BV2R3');
+  function ga(n,p){try{gtag('event',n,p||{})}catch(e){}}
+</script>
 </head>
 <body>
 <header>
@@ -750,13 +759,12 @@ const message=()=>{const l=Object.keys(slotLines).filter(k=>!skipDays.has(+k)).s
 $('#freebtn').onclick=()=>{$('#copied').textContent='';drawFree();$('#free').showModal()};
 $('#from').onchange=$('#to').onchange=drawFree;
 $('#slots').onchange=e=>skipDays[e.target.checked?'delete':'add'](+e.target.value);
-function waOpen(text){ // opens the WhatsApp app straight away on phones: no timers, no fallback page, no extra prompt of our own
+function waOpen(text){ // opens the WhatsApp app straight away on phones: no timers, no intermediate page, recipient chosen inside WhatsApp
   const q=encodeURIComponent(text),ua=navigator.userAgent,android=/Android/i.test(ua),
     mobile=android||/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(!mobile)return void window.open('https://web.whatsapp.com/send?text='+q,'_blank','noopener');
-  const web='https://wa.me/?text='+q; // universal link: iPhone opens the app directly; if it is not installed, the web page appears
-  // Android: an intent aimed at the WhatsApp package skips the "open with" chooser; it falls back to the web link by itself
-  const href=android?'intent://send?text='+q+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(web)+';end':web;
+  // whatsapp:// opens the app itself on its own contact picker (no wa.me page in between), on both iPhone and Android
+  const href='whatsapp://send?text='+q;
   const a=document.createElement('a'); // a real link tap counts as the user's own action, which the phone requires
   a.href=href;a.rel='noopener';a.style.display='none';document.body.append(a);a.click();a.remove();
 }
